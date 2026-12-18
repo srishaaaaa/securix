@@ -20,7 +20,7 @@ function Core({ budget, tier, stage = 0 }) {
   const scanRing = useRef();
   const { camera } = useThree();
   const verifiedColor = useRef(new THREE.Color("#047857"));
-  const scanColor = useRef(new THREE.Color("#3d3dff"));
+  const scanColor = useRef(new THREE.Color("#0b57d0"));
 
   const baseZ = tier === "phone" ? 6.6 : tier === "laptop" ? 5.4 : 5.0;
 
@@ -29,9 +29,9 @@ function Core({ budget, tier, stage = 0 }) {
     const { points: faceGeo, lines: faceLines, landmarks } = faceLattice(tier === "phone" ? 30 : 40);
     const dust = dustField(Math.round(520 * budget.particles), 9);
 
-    const shellMat = makePointMaterial({ color: "#6366f1", scanColor: "#3d3dff", size: 18, opacity: 0.75 });
-    const faceMat = makePointMaterial({ color: "#1e1b4b", scanColor: "#3d3dff", size: 20, opacity: 1 });
-    const landmarkMat = makePointMaterial({ color: "#3d3dff", scanColor: "#1e1b4b", size: 44, opacity: 1.2 });
+    const shellMat = makePointMaterial({ color: "#6366f1", scanColor: "#0b57d0", size: 18, opacity: 0.75 });
+    const faceMat = makePointMaterial({ color: "#1e1b4b", scanColor: "#0b57d0", size: 20, opacity: 1 });
+    const landmarkMat = makePointMaterial({ color: "#0b57d0", scanColor: "#1e1b4b", size: 44, opacity: 1.2 });
     const dustMat = makePointMaterial({ color: "#a5b4fc", scanColor: "#a5b4fc", size: 14, opacity: 0.35 });
 
     const faceLineMat = new THREE.LineBasicMaterial({ color: "#312e81", transparent: true, opacity: 0.42, depthWrite: false, blending: THREE.NormalBlending });
@@ -51,16 +51,16 @@ function Core({ budget, tier, stage = 0 }) {
       ringGroup.add(l);
       return l;
     };
-    mkRing(2.05, "#4f46e5", 0.28, false, [0.35, 0, 0.18]);
-    mkRing(2.32, "#4f46e5", 0.22, true, [-0.5, 0.2, -0.3]);
+    mkRing(2.05, "#0b57d0", 0.28, false, [0.35, 0, 0.18]);
+    mkRing(2.32, "#0b57d0", 0.22, true, [-0.5, 0.2, -0.3]);
     mkRing(2.62, "#047857", 0.14, false, [1.25, 0, 0.1]);
-    mkRing(2.95, "#7c3aed", 0.12, true, [0.1, 0, -0.62]);
+    mkRing(2.95, "#08408f", 0.12, true, [0.1, 0, -0.62]);
 
     // scan ring - horizontal, radius follows the sphere cross-section
     const scanGeo = new THREE.BufferGeometry().setFromPoints(
       new THREE.EllipseCurve(0, 0, 1, 1, 0, Math.PI * 2).getPoints(160).map((p) => new THREE.Vector3(p.x, 0, p.y))
     );
-    const scanObj = new THREE.LineLoop(scanGeo, new THREE.LineBasicMaterial({ color: "#3d3dff", transparent: true, opacity: 0.6, depthWrite: false }));
+    const scanObj = new THREE.LineLoop(scanGeo, new THREE.LineBasicMaterial({ color: "#0b57d0", transparent: true, opacity: 0.6, depthWrite: false }));
 
     // identity fragments: small ID-card outlines + data chips orbiting
     const fragGroup = new THREE.Group();

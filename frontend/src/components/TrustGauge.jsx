@@ -141,7 +141,7 @@ export default function TrustGauge({ riskScore = 0, band = "", size = 180, label
             {[30, 95, 170, 215, 290, 335].map((deg, i) => {
               const rr = radius - stroke * (1.4 + (i % 3) * 0.9);
               const a = (deg * Math.PI) / 180;
-              return <circle key={deg} cx={c + rr * Math.cos(a)} cy={c + rr * Math.sin(a)} r={0.9} fill="#07080d" opacity={0.25 + (i % 3) * 0.15} />;
+              return <circle key={deg} cx={c + rr * Math.cos(a)} cy={c + rr * Math.sin(a)} r={0.9} fill="#0a1f44" opacity={0.25 + (i % 3) * 0.15} />;
             })}
           </g>
 

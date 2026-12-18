@@ -426,7 +426,7 @@ export default function VerificationProgress() {
               <svg viewBox="0 0 64 64" className="h-20 w-20 -rotate-90">
                 <circle cx="32" cy="32" r="27" fill="none" stroke="rgba(16,20,40,0.07)" strokeWidth="4" />
                 <motion.circle
-                  cx="32" cy="32" r="27" fill="none" stroke="#3d3dff" strokeWidth="4" strokeLinecap="round"
+                  cx="32" cy="32" r="27" fill="none" stroke="#0b57d0" strokeWidth="4" strokeLinecap="round"
                   strokeDasharray={2 * Math.PI * 27}
                   initial={{ strokeDashoffset: 2 * Math.PI * 27 }}
                   animate={{ strokeDashoffset: 2 * Math.PI * 27 * (1 - progressPct / 100) }}

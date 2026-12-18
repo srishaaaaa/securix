@@ -136,7 +136,7 @@ export default function AdminDashboard() {
 
       {/* operations counters (derived from stats.by_status / stats.by_risk_band) */}
       <div className="relative mb-3 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-5">
-        <StatCard label="Total verifications" value={stats?.total_verifications ?? "—"} Icon={Activity} color="#3d3dff" edge />
+        <StatCard label="Total verifications" value={stats?.total_verifications ?? "—"} Icon={Activity} color="#0b57d0" edge />
         <StatCard label="Approved" value={stats ? stats.by_status?.approved ?? 0 : "—"} Icon={CheckCircle2} color="#047857" />
         <StatCard label="Review" value={stats ? stats.by_status?.under_review ?? 0 : "—"} Icon={Clock} color="#c26a00" />
         <StatCard label="Rejected" value={stats ? stats.by_status?.rejected ?? 0 : "—"} Icon={XCircle} color="#d61f45" />
@@ -145,7 +145,7 @@ export default function AdminDashboard() {
 
       {/* stat cards */}
       <div className="relative mb-5 grid grid-cols-3 gap-3 sm:gap-4">
-        <StatCard label="Total users" value={stats?.total_users ?? "—"} Icon={Users} color="#3d3dff" />
+        <StatCard label="Total users" value={stats?.total_users ?? "—"} Icon={Users} color="#0b57d0" />
         <StatCard label="Avg. risk score" value={stats?.average_risk_score ?? "—"} Icon={Gauge} color="#c26a00" />
         <StatCard label="Fraud flags" value={stats?.fraud_flag_count ?? "—"} Icon={ShieldAlert} color="#d61f45" />
       </div>
@@ -165,7 +165,7 @@ export default function AdminDashboard() {
                     <Cell key={entry.name} fill={BAND_COLORS[entry.name] || "#8a91a4"} stroke="none" />
                   ))}
                 </Pie>
-                <Tooltip contentStyle={TOOLTIP_STYLE} itemStyle={{ color: "#07080d" }} />
+                <Tooltip contentStyle={TOOLTIP_STYLE} itemStyle={{ color: "#0a1f44" }} />
               </PieChart>
             </ResponsiveContainer>
             <div className="space-y-3">
@@ -191,7 +191,7 @@ export default function AdminDashboard() {
               <CartesianGrid strokeDasharray="2 6" stroke="rgba(16,20,40,0.06)" vertical={false} />
               <XAxis dataKey="name" tick={{ fill: "#8a91a4", fontSize: 10, fontFamily: "JetBrains Mono" }} axisLine={false} tickLine={false} />
               <YAxis tick={{ fill: "#8a91a4", fontSize: 10, fontFamily: "JetBrains Mono" }} axisLine={false} tickLine={false} allowDecimals={false} width={28} />
-              <Tooltip contentStyle={TOOLTIP_STYLE} itemStyle={{ color: "#07080d" }} cursor={{ fill: "rgba(16,20,40,0.03)" }} />
+              <Tooltip contentStyle={TOOLTIP_STYLE} itemStyle={{ color: "#0a1f44" }} cursor={{ fill: "rgba(16,20,40,0.03)" }} />
               <Bar dataKey="value" radius={[8, 8, 2, 2]} maxBarSize={48}>
                 {statusData.map((entry) => (
                   <Cell key={entry.name} fill={STATUS_COLORS[entry.name] || "#8a91a4"} />
@@ -436,7 +436,7 @@ export default function AdminDashboard() {
                         <td className="px-5 py-3">
                           <div className="flex justify-end gap-1.5">
                             {q.status === "waiting" && (
-                              <ActionIcon title="Assign to me / start call" onClick={() => assignVideoKyc(q.id)} color="#3d3dff" Icon={Video} />
+                              <ActionIcon title="Assign to me / start call" onClick={() => assignVideoKyc(q.id)} color="#0b57d0" Icon={Video} />
                             )}
                             {q.status !== "completed" && q.status !== "cancelled" && (
                               <>
@@ -667,7 +667,7 @@ const TOOLTIP_STYLE = {
   borderRadius: 12,
   fontSize: 12,
   fontFamily: "JetBrains Mono",
-  color: "#07080d",
+  color: "#0a1f44",
 };
 
 function StatCard({ label, value, Icon, color, edge = false }) {
@@ -755,8 +755,8 @@ function RowActions({ v, decide, queueForReview, navigate, align = "end" }) {
       <ActionIcon title="Approve" onClick={() => decide(v.id, "approved")} color="#047857" Icon={Check} />
       <ActionIcon title="Under review" onClick={() => decide(v.id, "under_review")} color="#c26a00" Icon={Clock} />
       <ActionIcon title="Reject" onClick={() => decide(v.id, "rejected")} color="#d61f45" Icon={X} />
-      <ActionIcon title="Queue for manual review" onClick={() => queueForReview(v.id)} color="#3d3dff" Icon={UserCog} />
-      <ActionIcon title="View fraud network" onClick={() => navigate(`/fraud-network/${v.id}`)} color="#7c3aed" Icon={Network} />
+      <ActionIcon title="Queue for manual review" onClick={() => queueForReview(v.id)} color="#0b57d0" Icon={UserCog} />
+      <ActionIcon title="View fraud network" onClick={() => navigate(`/fraud-network/${v.id}`)} color="#08408f" Icon={Network} />
     </div>
   );
 }

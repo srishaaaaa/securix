@@ -40,7 +40,7 @@ function layout(nodes, edges, w, h) {
 
 function Shape({ tier, x, y, selected }) {
   const t = TIER[tier] || TIER.low, r = t.r;
-  const common = { fill: t.fill, stroke: selected ? "#07080d" : "#fff", strokeWidth: selected ? 3 : 1.5 };
+  const common = { fill: t.fill, stroke: selected ? "#0a1f44" : "#fff", strokeWidth: selected ? 3 : 1.5 };
   // shape encodes tier as well as colour: diamond = high, square = medium, circle = low
   if (tier === "high") return <polygon points={`${x},${y - r - 3} ${x + r + 3},${y} ${x},${y + r + 3} ${x - r - 3},${y}`} {...common} />;
   if (tier === "medium") return <rect x={x - r} y={y - r} width={r * 2} height={r * 2} rx="2" {...common} />;
@@ -77,7 +77,7 @@ export default function MuleGraph({ graph, selected, onSelect }) {
           if (!a || !b) return null;
           const dev = e.kind === "shared_device";
           return (
-            <line key={i} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={dev ? "#7c3aed" : "#8a91a5"}
+            <line key={i} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={dev ? "#08408f" : "#8a91a5"}
               strokeWidth={dev ? 1.5 : 0.8 + (e.amount / maxAmt) * 3} strokeDasharray={dev ? "5 4" : undefined}
               markerEnd={dev ? undefined : "url(#arr)"} opacity="0.75" />
           );
@@ -89,7 +89,7 @@ export default function MuleGraph({ graph, selected, onSelect }) {
               onClick={() => onSelect(n.id)} onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && onSelect(n.id)} style={{ cursor: "pointer" }}>
               <Shape tier={n.tier} x={p.x} y={p.y} selected={selected === n.id} />
               {(n.tier !== "low" || selected === n.id) && (
-                <text x={p.x} y={p.y - 17} textAnchor="middle" fontSize="10" fill="#14161f" fontFamily="monospace">{n.id.slice(-8)}</text>
+                <text x={p.x} y={p.y - 17} textAnchor="middle" fontSize="10" fill="#12264a" fontFamily="monospace">{n.id.slice(-8)}</text>
               )}
             </g>
           );

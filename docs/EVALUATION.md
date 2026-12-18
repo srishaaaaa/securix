@@ -54,3 +54,18 @@ Model `rules-v1+iforest-v1`, thresholds medium≥30.0, high≥60.0. Evaluation s
 
 - Demographic fairness of face matching, FAR/FRR of biometric/PAD models (needs labelled bio data; see docs/SECURITY.md).
 - Real fraud distributions, adversarial adaptation, seasonality. Synthetic fraud follows the generator's assumptions.
+
+## Face matching accuracy (real public benchmark)
+
+Measured on **LFW** (`pairs.txt`, first 2,000 of 6,000 pairs, 1,000 same / 1,000 different people), reproducible with `backend/scripts/eval_face_lfw.py`; raw numbers in `docs/face_eval.json`.
+
+| Matcher | Accuracy | False accept rate | False reject rate |
+|---|---|---|---|
+| **YuNet + SFace embeddings (now used)**, cosine >= 0.363 | **98.8%** | 0.0% | 2.4% |
+| ORB keypoints (previous matcher), score >= 60 | 50.1% | 0.9% | 99.0% |
+
+The previous ORB matcher rejected almost every genuine pair (chance-level accuracy), which was the main accuracy problem. If the model files in `backend/models/` are absent the system silently falls back to ORB and the KYC report's `face.method` says `orb-fallback`.
+
+Limitations: LFW is celebrity photos in mostly good conditions, not ID-card photos vs. live selfies (printed, small, compressed), so real-world error will be higher; 2,000 pairs gives roughly +/-0.5 pp uncertainty. Treat the score as decision *support* for a human reviewer, not an automatic accept.
+
+Live walkthrough (`backend/scripts/smoke_walkthrough.py`, 17 checks against a running server: login, simulator, every fraud-intel endpoint, explainable high-risk transaction, audit-chain verification, RBAC, unsigned gateway rejected, old default admin rejected): 17/17 passed.

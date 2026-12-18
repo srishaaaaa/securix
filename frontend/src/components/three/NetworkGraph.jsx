@@ -106,7 +106,7 @@ function Graph({ graph, positions, size, kindColor, hoveredId, selectedId, onHov
     const seeds = new Float32Array(n);
     for (let i = 0; i < n; i++) seeds[i] = Math.random();
     g.setAttribute("aSeed", new THREE.BufferAttribute(seeds, 1));
-    const mat = makePointMaterial({ color: graph.flagged ? "#d61f45" : "#4f46e5", scanColor: "#07080d", size: 26, opacity: 0.9 });
+    const mat = makePointMaterial({ color: graph.flagged ? "#d61f45" : "#0b57d0", scanColor: "#0a1f44", size: 26, opacity: 0.9 });
     return { g, mat, perEdge, offsets: Array.from({ length: n }, () => Math.random()) };
   }, [edges, tier, graph.flagged]);
 
@@ -171,7 +171,7 @@ function Graph({ graph, positions, size, kindColor, hoveredId, selectedId, onHov
   return (
     <>
       <ambientLight intensity={0.5} />
-      <pointLight position={[4, 5, 6]} intensity={40} color="#4f46e5" />
+      <pointLight position={[4, 5, 6]} intensity={40} color="#0b57d0" />
       <pointLight position={[-6, -3, 4]} intensity={25} color="#8d6bff" />
 
       <points geometry={dust} material={dustMat} />
@@ -225,7 +225,7 @@ function Graph({ graph, positions, size, kindColor, hoveredId, selectedId, onHov
             {n.is_anchor && (
               <mesh rotation={[Math.PI / 2.4, 0, 0]}>
                 <torusGeometry args={[r * 2.6, 0.008, 8, 96]} />
-                <meshBasicMaterial color="#07080d" transparent opacity={0.45} />
+                <meshBasicMaterial color="#0a1f44" transparent opacity={0.45} />
               </mesh>
             )}
             {isFocus && (

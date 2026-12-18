@@ -16,13 +16,13 @@ const palette = {
     500: "#c3c9d8",
   },
   accent: {
-    soft: "#4f46e5",
-    DEFAULT: "#3d3dff", // electric indigo - the one "neon" accent
-    strong: "#2a2ad9",
+    soft: "#0b57d0",
+    DEFAULT: "#0b57d0", // electric indigo - the one "neon" accent
+    strong: "#08408f",
   },
   violet: {
-    DEFAULT: "#7c3aed",
-    soft: "#7c3aed",
+    DEFAULT: "#08408f",
+    soft: "#08408f",
   },
   signal: {
     amber: "#c26a00",
@@ -30,8 +30,8 @@ const palette = {
     crimson: "#d61f45",
   },
   ink: {
-    50: "#07080d",
-    100: "#14161f",
+    50: "#0a1f44",
+    100: "#12264a",
     300: "#474d60",
     500: "#6d7488",
     700: "#a0a6b6",
@@ -50,7 +50,7 @@ export default {
         ...palette,
         // "white" is only used as a hairline / tint colour (border-white/[0.07],
         // bg-white/[0.03] ...). On the light theme those must be dark tints.
-        white: "#0b0d14",
+        white: "#0a1f44",
         paper: "#ffffff",
         // semantic aliases
         graphite: palette.void[800],
@@ -64,7 +64,7 @@ export default {
         muted: palette.ink[500],
       },
       fontFamily: {
-        display: ["Space Grotesk", "sans-serif"],
+        display: ["Inter", "sans-serif"],
         body: ["Inter", "sans-serif"],
         mono: ["JetBrains Mono", "monospace"],
       },
@@ -77,24 +77,24 @@ export default {
         "micro": ["0.625rem", { lineHeight: "1rem", letterSpacing: "0.18em" }],
       },
       borderRadius: {
-        pill: "999px",
-        card: "1.25rem",
-        panel: "1.75rem",
+        pill: "0.5rem",
+        card: "0.75rem",
+        panel: "1rem",
       },
       backgroundImage: {
         aurora:
           "radial-gradient(55% 45% at 12% 0%, rgba(100,120,255,0.13), transparent 62%), radial-gradient(45% 40% at 88% 6%, rgba(141,107,255,0.09), transparent 62%)",
         "grid-fade": "radial-gradient(circle at 50% 0%, rgba(100,120,255,0.09), transparent 60%)",
         "card-sheen": "linear-gradient(150deg, rgba(255,255,255,0.055), rgba(255,255,255,0) 38%)",
-        "primary-sweep": "linear-gradient(100deg, #3d3dff 0%, #5b3df5 55%, #7c3aed 100%)",
+        "primary-sweep": "linear-gradient(100deg, #0b57d0 0%, #0b57d0 55%, #08408f 100%)",
       },
       boxShadow: {
         soft: "0 1px 2px rgba(16,20,40,0.05), 0 12px 32px -16px rgba(16,20,40,0.18)",
         "soft-lg": "0 1px 2px rgba(16,20,40,0.06), 0 30px 70px -30px rgba(16,20,40,0.28)",
         ambient: "0 30px 80px -40px rgba(16,20,40,0.3)",
         elevated: "0 1px 0 rgba(255,255,255,0.9) inset, 0 24px 60px -28px rgba(16,20,40,0.3)",
-        glow: "0 10px 30px -12px rgba(61,61,255,0.45)",
-        "glow-lg": "0 24px 60px -18px rgba(61,61,255,0.4)",
+        glow: "0 10px 30px -12px rgba(11,87,208,0.45)",
+        "glow-lg": "0 24px 60px -18px rgba(11,87,208,0.4)",
         "glow-amber": "0 12px 34px -12px rgba(194,106,0,0.3)",
         "glow-crimson": "0 12px 34px -12px rgba(214,31,69,0.3)",
         "glow-emerald": "0 12px 34px -12px rgba(4,120,87,0.3)",

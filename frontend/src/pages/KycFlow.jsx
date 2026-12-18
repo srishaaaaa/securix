@@ -691,7 +691,7 @@ const stepMotion = {
 function CameraViewport({ videoRef, canvasRef, ready, capturing, progress, frames, title, verifying = false }) {
   const frame = Math.round((progress / 100) * frames);
   return (
-    <div className="relative w-full overflow-hidden rounded-[1.75rem] bg-[#0b0c14] ring-1 ring-black/10" style={{ aspectRatio: "4/3" }}>
+    <div className="relative w-full overflow-hidden rounded-[1.75rem] bg-[#0a1f44] ring-1 ring-black/10" style={{ aspectRatio: "4/3" }}>
       <video ref={videoRef} className="h-full w-full scale-x-[-1] object-cover" muted playsInline />
 
       {/* vignette + face guide */}
@@ -728,7 +728,7 @@ function CameraViewport({ videoRef, canvasRef, ready, capturing, progress, frame
 
       {/* top bar */}
       <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between px-5 pt-5 sm:px-6">
-        <span className="flex items-center gap-2 rounded-full bg-[#0b0c14]/70 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-[#eef0f6] backdrop-blur">
+        <span className="flex items-center gap-2 rounded-full bg-[#0a1f44]/70 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-[#eef0f6] backdrop-blur">
           <span className={`h-1.5 w-1.5 rounded-full ${ready ? "animate-blink bg-signal-crimson" : "bg-[#5b6175]"}`} />
           {ready ? "Live" : "Offline"}
         </span>
@@ -738,7 +738,7 @@ function CameraViewport({ videoRef, canvasRef, ready, capturing, progress, frame
       </div>
 
       {!ready && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[#0b0c14]/85">
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[#0a1f44]/85">
           <Camera className="h-8 w-8 text-[#f5f6fa]0" />
           <p className="max-w-[240px] text-center text-xs text-[#f5f6fa]0">Camera preview will appear here</p>
         </div>
@@ -748,7 +748,7 @@ function CameraViewport({ videoRef, canvasRef, ready, capturing, progress, frame
       {capturing && <div className="pointer-events-none absolute inset-x-[18%] top-0 h-px animate-scanY bg-gradient-to-r from-transparent via-signal-emerald to-transparent" />}
 
       {/* bottom status */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0b0c14]/90 to-transparent px-5 pb-5 pt-12 sm:px-6" aria-live="polite">
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0a1f44]/90 to-transparent px-5 pb-5 pt-12 sm:px-6" aria-live="polite">
         {capturing ? (
           <div className="flex items-end justify-between gap-4">
             <div>

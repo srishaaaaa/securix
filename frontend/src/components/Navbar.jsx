@@ -24,7 +24,7 @@ export function Logo({ className = "h-8 w-8" }) {
         <path d="M16 1.5v4M16 26.5v4M1.5 16h4M26.5 16h4" stroke="rgba(7,8,13,0.5)" strokeWidth="1" />
         <defs>
           <linearGradient id={gid} x1="0" y1="0" x2="32" y2="32">
-            <stop stopColor="#3d3dff" />
+            <stop stopColor="#0b57d0" />
             <stop offset="1" stopColor="#8d6bff" />
           </linearGradient>
         </defs>
@@ -299,7 +299,7 @@ function AppNav() {
               >
                 <Icon className="h-4 w-4" />
                 {label}
-                {on && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-accent shadow-[0_0_10px_#3d3dff]" />}
+                {on && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-accent shadow-[0_0_10px_#0b57d0]" />}
               </Link>
             );
           })}

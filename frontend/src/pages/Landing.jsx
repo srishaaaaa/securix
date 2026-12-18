@@ -231,7 +231,7 @@ export default function Landing() {
                   transition={{ delay: 1.2 + k * 0.15, duration: 0.8 }}
                   className={`absolute ${o.cls} flex items-center gap-2`}
                 >
-                  <span className="h-1.5 w-1.5 rounded-full bg-accent shadow-[0_0_10px_rgba(61,61,255,0.6)]" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-accent shadow-[0_0_10px_rgba(11,87,208,0.6)]" />
                   <span className="font-mono text-[9.5px] uppercase tracking-[0.22em] text-ink-500">
                     Orbit {o.n} <span className="text-ink-50">/ {o.label}</span>
                   </span>
@@ -472,7 +472,7 @@ export default function Landing() {
         {/* ============================ CTA ============================ */}
         <section data-world="5" data-side="right" className="relative bg-void-900 px-5 pb-16 pt-10 sm:px-10">
           <Reveal className="relative mx-auto max-w-[1400px] overflow-hidden rounded-[2.5rem] bg-ink-50 px-6 py-20 text-center sm:px-12 sm:py-28">
-            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(70%_80%_at_50%_0%,rgba(61,61,255,0.45),transparent_70%)]" />
+            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(70%_80%_at_50%_0%,rgba(11,87,208,0.45),transparent_70%)]" />
             <div className="relative">
               <span className="font-mono text-[10px] uppercase tracking-[0.24em] text-paper/60">Two minutes, start to decision</span>
               <h2 className="mx-auto mt-6 max-w-4xl font-display text-[clamp(2.4rem,6vw,6rem)] font-semibold uppercase leading-[0.9] tracking-[-0.045em] text-paper">
