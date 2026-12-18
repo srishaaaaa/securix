@@ -80,3 +80,11 @@ Timestamps with offsets are converted to UTC. All inputs are validated (`422`); 
 `/security` (React) and `/api/security-centre/*`. In production, replace the SECURIX login with the bank's session
 (token exchange that sets `customer_ref`), and replace password re-confirmation with the bank's step-up
 (OTP/MPIN/biometric). The UI never marks protection as active until the bank confirms.
+
+## Deploying the frontend on Vercel
+
+1. Import the repo, set **Root Directory** to `frontend` (`frontend/vercel.json` handles the Vite build and SPA routing so `/login` survives a refresh).
+2. Add the environment variable `VITE_API_URL` = the public HTTPS URL of the backend, then redeploy (Vite bakes it in at build time).
+3. On the **backend** set `SECURIX_CORS_ORIGINS=https://<your-app>.vercel.app` (comma-separate several). The localhost wildcard is development-only.
+4. The FastAPI backend needs a long-running host (Render, Railway, Fly, a VM, Docker) with Postgres via `DATABASE_URL`; it is not a good fit for Vercel serverless (SQLite files, OCR/OpenCV, in-memory rate limits).
+5. In production (`SECURIX_ENV=production`) the development admin `admin@gmail.com / admin123` is **never created**. Create the first admin with `SECURIX_BOOTSTRAP_ADMIN_EMAIL` / `SECURIX_BOOTSTRAP_ADMIN_PASSWORD` (a strong password), start once, then remove both variables.
