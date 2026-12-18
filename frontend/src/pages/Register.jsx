@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { apiError } from "../utils/apiError";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, AlertCircle, Loader2 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
@@ -21,7 +22,7 @@ export default function Register() {
       await register(form);
       navigate("/verify");
     } catch (err) {
-      setError(err?.response?.data?.detail || "Registration failed. Please try again.");
+      setError(apiError(err, "Registration failed. Please try again."));
     } finally {
       setLoading(false);
     }

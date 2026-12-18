@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { apiError } from "../utils/apiError";
 import { KeyRound, Camera, Video, CheckCircle2, AlertTriangle, Loader2, Clock } from "lucide-react";
 import { api } from "../api/client";
 
@@ -62,7 +63,7 @@ export default function StepUpPanel({ verification, onResolved }) {
       setOtpSent(true);
       setDevOtp(res.data.dev_otp || null);
     } catch (err) {
-      setOtpError(err?.response?.data?.detail || "Couldn't send an OTP right now.");
+      setOtpError(apiError(err, "Couldn't send an OTP right now."));
     } finally {
       setOtpLoading(false);
     }
@@ -76,7 +77,7 @@ export default function StepUpPanel({ verification, onResolved }) {
       setStatus("completed");
       onResolved?.(res.data.verification);
     } catch (err) {
-      setOtpError(err?.response?.data?.detail || "Incorrect or expired OTP.");
+      setOtpError(apiError(err, "Incorrect or expired OTP."));
     } finally {
       setOtpLoading(false);
     }
@@ -127,7 +128,7 @@ export default function StepUpPanel({ verification, onResolved }) {
         setStatus("failed");
       }
     } catch (err) {
-      setSelfieError(err?.response?.data?.detail || "Couldn't verify the repeat selfie. Please retry with better lighting.");
+      setSelfieError(apiError(err, "Couldn't verify the repeat selfie. Please retry with better lighting."));
     } finally {
       setCapturing(false);
     }
@@ -139,7 +140,7 @@ export default function StepUpPanel({ verification, onResolved }) {
       const res = await api.requestVideoKyc(verification.id);
       setQueueEntry(res.data);
     } catch (err) {
-      setSelfieError(err?.response?.data?.detail || "Couldn't join the video-KYC queue.");
+      setSelfieError(apiError(err, "Couldn't join the video-KYC queue."));
     } finally {
       setQueueLoading(false);
     }

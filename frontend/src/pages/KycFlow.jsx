@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { apiError } from "../utils/apiError";
 import { useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -123,7 +124,7 @@ export default function KycFlow() {
         .sendDeviceSignal(res.data.id, collectDeviceFingerprint(), phoneNumber)
         .catch(() => {});
     } catch (err) {
-      setDocError(err?.response?.data?.detail || "Couldn't process this document. Try a clearer image.");
+      setDocError(apiError(err, "Couldn't process this document. Try a clearer image."));
     } finally {
       setDocLoading(false);
     }
@@ -156,7 +157,7 @@ export default function KycFlow() {
       setVerification(res.data);
       setStepIndex(2); // -> Challenge step (camera stays on, reused there)
     } catch (err) {
-      setFaceError(err?.response?.data?.detail || "No face detected clearly. Retry with better lighting, facing the camera.");
+      setFaceError(apiError(err, "No face detected clearly. Retry with better lighting, facing the camera."));
     } finally {
       setCapturing(false);
     }
@@ -214,7 +215,7 @@ export default function KycFlow() {
       setStepIndex(3);
       runFinalize(verification.id);
     } catch (err) {
-      setChallengeError(err?.response?.data?.detail || "Couldn't verify the challenge. Please retry.");
+      setChallengeError(apiError(err, "Couldn't verify the challenge. Please retry."));
     } finally {
       setChallengeCapturing(false);
     }
@@ -229,7 +230,7 @@ export default function KycFlow() {
       setVerification(res.data);
       setTimeout(() => setStepIndex(4), 900); // brief "analyzing" beat before reveal
     } catch (err) {
-      setFinalizeError(err?.response?.data?.detail || "Couldn't finalize your verification. Please retry.");
+      setFinalizeError(apiError(err, "Couldn't finalize your verification. Please retry."));
     } finally {
       setFinalizing(false);
     }

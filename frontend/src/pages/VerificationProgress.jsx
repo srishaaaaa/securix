@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { apiError } from "../utils/apiError";
 import { createPortal } from "react-dom";
 import { useParams, Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
@@ -349,7 +350,7 @@ export default function VerificationProgress() {
     api
       .getFullReport(id)
       .then((res) => setReport(res.data))
-      .catch((err) => setError(err?.response?.data?.detail || "Could not load this verification report."))
+      .catch((err) => setError(apiError(err, "Could not load this verification report.")))
       .finally(() => setLoading(false));
   }, [id]);
 

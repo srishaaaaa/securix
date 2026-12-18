@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { apiError } from "../utils/apiError";
 import { useParams, Link } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, ShieldAlert, ShieldCheck, Smartphone, Phone, FileText, Loader2, X, RotateCcw, ZoomIn, ZoomOut, Crosshair } from "lucide-react";
@@ -28,7 +29,7 @@ export default function FraudNetwork() {
     api
       .getFraudNetwork(id)
       .then((res) => setGraph(res.data))
-      .catch((err) => setError(err?.response?.data?.detail || "Couldn't load the fraud network."));
+      .catch((err) => setError(apiError(err, "Couldn't load the fraud network.")));
   }, [id]);
 
   useEffect(() => {

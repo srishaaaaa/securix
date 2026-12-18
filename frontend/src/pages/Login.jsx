@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { apiError } from "../utils/apiError";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, AlertCircle, Loader2 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
@@ -19,7 +20,7 @@ export default function Login() {
       const user = await login(form.email, form.password);
       navigate(user.role === "admin" ? "/admin" : user.role === "customer" ? "/dashboard" : "/fraud");
     } catch (err) {
-      setError(err?.response?.data?.detail || "Login failed. Check your credentials.");
+      setError(apiError(err, "Login failed. Check your credentials."));
     } finally {
       setLoading(false);
     }
