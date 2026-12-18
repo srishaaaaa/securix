@@ -26,6 +26,9 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=config.CORS_ORIGINS,
+    # development only: Vite moves to 5174/5175... when 5173 is busy; any
+    # localhost port is fine locally. Production uses the explicit list only.
+    allow_origin_regex=None if config.IS_PROD else r"^http://(localhost|127\.0\.0\.1)(:\d+)?$",
     allow_credentials=True,
     allow_methods=["GET", "POST", "PATCH", "DELETE"],
     allow_headers=["Authorization", "Content-Type", "X-API-Key"],
