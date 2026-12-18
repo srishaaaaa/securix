@@ -152,3 +152,11 @@ def test_dev_default_admin_only_in_development(monkeypatch):
         assert auth.verify_password("admin123", u.password_hash)
     finally:
         db.close()
+
+
+def test_weak_bootstrap_password_needs_explicit_optin(monkeypatch):
+    import pytest
+    from fastapi import HTTPException
+    from app.routers.auth import validate_password_strength
+    with pytest.raises(HTTPException):
+        validate_password_strength("admin123", "admin@gmail.com")

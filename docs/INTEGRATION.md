@@ -103,3 +103,4 @@ Service type: Web Service, Docker, root directory `backend`. Required environmen
 | `SECURIX_BANK_GATEWAY_SECRET` | only if you use the `/bank/v1` gateway |
 
 Health check path: `/api/health`. Render's outbound IPs (for a database allow-list) are listed in the service's Connect menu. The container runs `scripts/upgrade_v1_db.py` before starting, which creates or upgrades tables safely on every deploy.
+- Optional (owner opt-in, weak): SECURIX_ALLOW_WEAK_BOOTSTRAP_PASSWORD=1 lets the bootstrap admin use a password that fails the policy; change it after first login.

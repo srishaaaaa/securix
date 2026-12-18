@@ -1,4 +1,5 @@
 import logging
+import os
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -89,8 +90,14 @@ def _bootstrap_admin():
       admin@gmail.com / admin123 (deliberately weak; never created in production).
     """
     if config.BOOTSTRAP_ADMIN_EMAIL and config.BOOTSTRAP_ADMIN_PASSWORD:
-        from .routers.auth import validate_password_strength
-        validate_password_strength(config.BOOTSTRAP_ADMIN_PASSWORD, config.BOOTSTRAP_ADMIN_EMAIL)
+        if os.getenv("SECURIX_ALLOW_WEAK_BOOTSTRAP_PASSWORD") == "1":
+            # explicit, deliberate opt-in (owner's decision): skips the password policy
+            # for this one bootstrap account only. Registration policy is unchanged.
+            log.warning("Bootstrap admin password policy BYPASSED (SECURIX_ALLOW_WEAK_BOOTSTRAP_PASSWORD=1). "
+                        "Change this password after first login.")
+        else:
+            from .routers.auth import validate_password_strength
+            validate_password_strength(config.BOOTSTRAP_ADMIN_PASSWORD, config.BOOTSTRAP_ADMIN_EMAIL)
         email, password, dev = config.BOOTSTRAP_ADMIN_EMAIL, config.BOOTSTRAP_ADMIN_PASSWORD, False
     elif not config.IS_PROD:
         email, password, dev = DEV_ADMIN_EMAIL, DEV_ADMIN_PASSWORD, True
