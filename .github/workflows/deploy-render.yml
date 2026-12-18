@@ -1,0 +1,24 @@
+name: Deploy backend to Render
+
+# Safety net for when Render's own auto-deploy does not fire.
+# Needs one repository secret: RENDER_DEPLOY_HOOK_URL
+# (Render service -> Settings -> Deploy Hook). The URL is a secret; never commit it.
+on:
+  push:
+    branches: [main]
+    paths: ["backend/**"]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Render deploy
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "RENDER_DEPLOY_HOOK_URL is not set - skipping (Render auto-deploy must be on)."
+            exit 0
+          fi
+          curl -fsS -X POST "$HOOK" >/dev/null && echo "Deploy triggered."
