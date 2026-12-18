@@ -148,7 +148,7 @@ function PublicNav() {
                   Log in
                 </Link>
                 <Link to="/register" className="btn btn-light btn-sm ml-1">
-                  Get verified <ArrowUpRight className="btn-arrow h-3.5 w-3.5" />
+                  Open account <ArrowUpRight className="btn-arrow h-3.5 w-3.5" />
                 </Link>
               </>
             )}
@@ -203,7 +203,7 @@ function PublicNav() {
                   ]
                 : [
                     { to: "/login", label: "Log in", Icon: LogIn },
-                    { to: "/register", label: "Get verified", Icon: UserPlus },
+                    { to: "/register", label: "Open account", Icon: UserPlus },
                   ]
               ).map(({ to, label, Icon }, i) => (
                 <motion.li

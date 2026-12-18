@@ -219,10 +219,10 @@ export default function Landing() {
             />
             <div className="absolute inset-0 hidden lg:block">
               {[
-                { n: "01", label: "Identity", cls: "left-[10%] top-[20%]" },
-                { n: "02", label: "Biometric", cls: "right-[22%] top-[12%]" },
+                { n: "01", label: "KYC", cls: "left-[10%] top-[20%]" },
+                { n: "02", label: "Face match", cls: "right-[22%] top-[12%]" },
                 { n: "03", label: "Trust", cls: "right-[16%] bottom-[30%]" },
-                { n: "04", label: "Fraud", cls: "left-[16%] bottom-[20%]" },
+                { n: "04", label: "Payments", cls: "left-[16%] bottom-[20%]" },
               ].map((o, k) => (
                 <motion.div
                   key={o.n}
@@ -242,20 +242,20 @@ export default function Landing() {
           <div className="relative mx-auto flex w-full max-w-[1400px] flex-1 flex-col justify-end px-5 pb-10 pt-[46svh] sm:px-10 lg:justify-center lg:pt-28">
             <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25, duration: 0.6 }}>
               <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-                <SysLabel live>AUTHENIX / Identity engine</SysLabel>
-                <SysLabel tone="muted" className="hidden sm:inline-flex">System status / online</SysLabel>
+                <SysLabel live>AUTHENIX / Fraud protection</SysLabel>
+                <SysLabel tone="muted" className="hidden sm:inline-flex">Secure banking / online</SysLabel>
               </div>
             </motion.div>
 
-            <h1 className="mt-6 max-w-[12ch] font-display text-[clamp(3rem,9.2vw,9.6rem)] font-semibold uppercase leading-[0.86] tracking-[-0.055em] text-ink-50">
-              <MaskLines lines={["Identity", "is more than"]} delay={0.3} />
-              <MaskLines lines={[<span key="v" className="text-gradient">a document.</span>]} delay={0.48} />
+            <h1 className="mt-6 max-w-[14ch] font-display text-[clamp(2.6rem,6.4vw,6.4rem)] font-semibold uppercase leading-[0.86] tracking-[-0.055em] text-ink-50">
+              <MaskLines lines={["Every rupee,", "every login,"]} delay={0.3} />
+              <MaskLines lines={[<span key="v" className="text-gradient">protected.</span>]} delay={0.48} />
             </h1>
 
             <div className="mt-7 grid max-w-3xl grid-cols-1 gap-6 sm:grid-cols-[auto_1fr] sm:items-end">
               <div className="flex flex-col gap-1 font-display text-lg font-medium uppercase tracking-tight sm:text-2xl">
-                <WordReveal text="Verify the person." delay={0.75} className="text-ink-50" />
-                <WordReveal text="Understand the signal." delay={0.9} className="text-ink-500" />
+                <WordReveal text="Know the customer." delay={0.75} className="text-ink-50" />
+                <WordReveal text="Understand the risk." delay={0.9} className="text-ink-500" />
                 <WordReveal text="Stop the fraud." delay={1.05} className="text-accent" />
               </div>
               <motion.p
@@ -264,8 +264,7 @@ export default function Landing() {
                 transition={{ delay: 1.15, duration: 0.8, ease: EASE }}
                 className="max-w-sm text-sm leading-relaxed text-ink-300 sm:border-l sm:border-white/[0.12] sm:pl-6"
               >
-                AI-powered identity verification built to detect fraud before it becomes a problem — document OCR,
-                biometric face matching, liveness and risk scoring in one pipeline.
+                AI-powered fraud protection for your bank — KYC document checks, face matching and liveness, payment monitoring and mule-account detection, every alert explained and reviewed by people.
               </motion.p>
             </div>
 
@@ -280,13 +279,13 @@ export default function Landing() {
                   to={user ? (user.role === "admin" ? "/admin" : "/verify") : "/register"}
                   className="btn btn-light btn-lg w-full xs:w-auto"
                 >
-                  {user ? "Go to console" : "Start verification"}
+                  {user ? "Go to dashboard" : "Open secure account"}
                   <ArrowRight className="btn-arrow h-4 w-4" />
                 </Link>
               </Magnetic>
               <Magnetic className="w-full xs:w-auto" strength={0.2}>
                 <a href="#chapters" className="btn btn-ghost btn-lg w-full xs:w-auto">
-                  Explore Authenix <ArrowDown className="h-4 w-4" />
+                  Explore protection <ArrowDown className="h-4 w-4" />
                 </a>
               </Magnetic>
             </motion.div>
@@ -338,7 +337,7 @@ export default function Landing() {
             world={1}
             next={2}
             side="right"
-            kicker="Document intelligence"
+            kicker="KYC document checks"
             lines={["Read.", <span key="v" className="text-ink-500">Validate.</span>, "Examine."]}
             body="Every verification starts with a document. OCR pulls every field, format rules validate it, and error-level, copy-move and metadata analysis look for tampering — field by field, pixel by pixel."
           >
@@ -356,7 +355,7 @@ export default function Landing() {
             world={2}
             next={3}
             side="left"
-            kicker="Biometrics & liveness"
+            kicker="Face match & liveness"
             lines={["Prove you're", <span key="v" className="text-gradient">here. Now.</span>]}
             body="The selfie is matched against the document portrait, then a multi-frame burst and a randomized challenge — look left, look right, smile, raise your eyebrows — confirm a live human, not a photo or a replay."
           >
@@ -370,7 +369,7 @@ export default function Landing() {
             world={3}
             next={4}
             side="right"
-            kicker="Fraud intelligence"
+            kicker="Payment & mule-network monitoring"
             lines={["Nobody", "verifies", <span key="v" className="text-ink-500">alone.</span>]}
             body="Every verification is linked to the devices, phone numbers and document numbers it shares with others. Rings of synthetic identities light up the moment they connect."
           >
@@ -393,7 +392,7 @@ export default function Landing() {
             world={4}
             next={5}
             side="left"
-            kicker="Trust"
+            kicker="Customer risk"
             lines={["Confidence,", <span key="v" className="text-ink-500">quantified.</span>]}
             body="Document, biometric, behavioural and network signals roll into one explainable risk score. Every contributing rule is visible in the report."
           >
@@ -420,9 +419,9 @@ export default function Landing() {
             world={5}
             next={5}
             side="right"
-            kicker="Decision"
+            kicker="Review & decision"
             tone="text-signal-emerald"
-            lines={["Identity", "verified."]}
+            lines={["Customer", "verified."]}
             body="Every verification ends in one of four outcomes — decided by the risk engine, explained in the report, and overridable by an admin."
           >
             <div className="grid max-w-xl grid-cols-2 gap-2">
@@ -474,16 +473,16 @@ export default function Landing() {
           <Reveal className="relative mx-auto max-w-[1400px] overflow-hidden rounded-[2.5rem] bg-ink-50 px-6 py-20 text-center sm:px-12 sm:py-28">
             <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(70%_80%_at_50%_0%,rgba(11,87,208,0.45),transparent_70%)]" />
             <div className="relative">
-              <span className="font-mono text-[10px] uppercase tracking-[0.24em] text-paper/60">Two minutes, start to decision</span>
+              <span className="font-mono text-[10px] uppercase tracking-[0.24em] text-paper/60">Secure, simple, reviewed by people</span>
               <h2 className="mx-auto mt-6 max-w-4xl font-display text-[clamp(2.4rem,6vw,6rem)] font-semibold uppercase leading-[0.9] tracking-[-0.045em] text-paper">
-                Ready to see your risk score?
+                Ready to bank with confidence?
               </h2>
               <p className="mx-auto mt-6 max-w-md text-paper/70">
-                Registration takes a minute. Full verification — document, face and decision — takes about two.
+                Open your account in a minute. Verification of your document and face takes about two more.
               </p>
               <Magnetic className="mt-10">
                 <Link to={user ? "/verify" : "/register"} className="btn btn-lg bg-paper text-ink-50 shadow-glow-lg">
-                  {user ? "Start verification" : "Create free account"}
+                  {user ? "Start verification" : "Open an account"}
                   <ArrowRight className="btn-arrow h-4 w-4" />
                 </Link>
               </Magnetic>
@@ -494,7 +493,7 @@ export default function Landing() {
               <Logo className="h-6 w-6" />
               <span className="font-display text-sm font-semibold tracking-[0.18em] text-ink-50">AUTHENIX</span>
             </div>
-            <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-500">AI-powered digital KYC & fraud detection</span>
+            <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-500">AI-powered banking fraud protection</span>
           </footer>
         </section>
       </div>
