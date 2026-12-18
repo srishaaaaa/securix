@@ -6,6 +6,11 @@ import { useAuth } from "../context/AuthContext";
 import Cursor from "./Cursor";
 import Atmosphere from "./Atmosphere";
 
+const STAFF_ROLES = ["admin", "investigator", "reviewer", "compliance"];
+export const isStaff = (u) => !!u && STAFF_ROLES.includes(u.role);
+const homeFor = (u) => (u.role === "admin" ? "/admin" : u.role === "customer" ? "/dashboard" : "/fraud");
+const homeLabel = (u) => (u.role === "admin" ? "Console" : u.role === "customer" ? "Dashboard" : "Fraud desk");
+
 /** The AUTHENIX mark: an iris ring around a verified core. */
 export function Logo({ className = "h-8 w-8" }) {
   // unique gradient id: several logos can be mounted at once (sidebar + top bar)
@@ -83,21 +88,39 @@ function PublicNav() {
             {user ? (
               <>
                 <Link
-                  to={user.role === "admin" ? "/admin" : "/dashboard"}
+                  to={homeFor(user)}
                   className={`${navLink} ${
-                    isActive(user.role === "admin" ? "/admin" : "/dashboard") ? "bg-white/[0.07] text-ink-50" : "text-ink-300 hover:text-ink-50"
+                    isActive(homeFor(user)) ? "bg-white/[0.07] text-ink-50" : "text-ink-300 hover:text-ink-50"
                   }`}
                 >
                   <LayoutDashboard className="h-4 w-4" />
-                  <span className="hidden sm:inline">{user.role === "admin" ? "Console" : "Dashboard"}</span>
+                  <span className="hidden sm:inline">{homeLabel(user)}</span>
                 </Link>
-                {user.role !== "admin" && (
+                {user.role === "customer" && (
                   <Link
                     to="/verify"
                     className={`${navLink} ${isActive("/verify") ? "bg-accent/15 text-accent-soft" : "text-ink-300 hover:text-ink-50"}`}
                   >
                     <ScanFace className="h-4 w-4" />
                     <span className="hidden sm:inline">Verify identity</span>
+                  </Link>
+                )}
+                {user.role === "customer" && (
+                  <Link
+                    to="/security"
+                    className={`${navLink} ${isActive("/security") ? "bg-accent/15 text-accent-soft" : "text-ink-300 hover:text-ink-50"}`}
+                  >
+                    <ShieldCheck className="h-4 w-4" />
+                    <span className="hidden sm:inline">Security Centre</span>
+                  </Link>
+                )}
+                {user.role === "admin" && (
+                  <Link
+                    to="/fraud"
+                    className={`${navLink} ${isActive("/fraud") ? "bg-accent/15 text-accent-soft" : "text-ink-300 hover:text-ink-50"}`}
+                  >
+                    <ShieldCheck className="h-4 w-4" />
+                    <span className="hidden sm:inline">Fraud intelligence</span>
                   </Link>
                 )}
                 <div className="mx-1 hidden h-5 w-px bg-white/[0.08] md:block" />
@@ -174,8 +197,9 @@ function PublicNav() {
             >
               {(user
                 ? [
-                    { to: user.role === "admin" ? "/admin" : "/dashboard", label: user.role === "admin" ? "Console" : "Dashboard", Icon: LayoutDashboard },
-                    ...(user.role !== "admin" ? [{ to: "/verify", label: "Verify identity", Icon: ScanFace }] : []),
+                    { to: homeFor(user), label: homeLabel(user), Icon: LayoutDashboard },
+                    ...(user.role === "customer" ? [{ to: "/verify", label: "Verify identity", Icon: ScanFace }, { to: "/security", label: "Security Centre", Icon: ShieldCheck }] : []),
+                    ...(user.role === "admin" ? [{ to: "/fraud", label: "Fraud intelligence", Icon: ShieldCheck }] : []),
                   ]
                 : [
                     { to: "/login", label: "Log in", Icon: LogIn },
@@ -242,8 +266,9 @@ function AppNav() {
   const isActive = (path) => location.pathname.startsWith(path);
 
   const items = [
-    { to: user.role === "admin" ? "/admin" : "/dashboard", label: user.role === "admin" ? "Console" : "Dashboard", Icon: LayoutDashboard },
-    ...(user.role !== "admin" ? [{ to: "/verify", label: "Verify identity", Icon: ScanFace }] : []),
+    { to: homeFor(user), label: homeLabel(user), Icon: LayoutDashboard },
+    ...(user.role === "customer" ? [{ to: "/verify", label: "Verify identity", Icon: ScanFace }, { to: "/security", label: "Security Centre", Icon: ShieldCheck }] : []),
+                    ...(user.role === "admin" ? [{ to: "/fraud", label: "Fraud intelligence", Icon: ShieldCheck }] : []),
   ];
   const doLogout = () => {
     logout();

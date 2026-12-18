@@ -47,3 +47,9 @@ Thumbs.db
 # --- Logs ---
 *.log
 npm-debug.log*
+
+# generated development keys / local venv
+backend/.securix_dev_keys.json
+.securix_dev_keys.json
+backend/.venv/
+.pytest_cache/

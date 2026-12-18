@@ -30,3 +30,14 @@ networkx==3.4.2
 pyzbar==0.1.9
 cryptography==44.0.0
 qrcode==8.0
+
+# ---- Banking fraud-intelligence layer (v2) ----
+# scikit-learn: IsolationForest anomaly model (modules/risk_engine.py)
+# alembic:      schema migrations (alembic/), required for PostgreSQL deployments
+# psycopg:      PostgreSQL driver (use DATABASE_URL=postgresql+psycopg://...)
+# redis:        optional shared rate-limit store when REDIS_URL is set
+scikit-learn==1.5.2
+alembic==1.14.0
+psycopg[binary]==3.2.3
+redis==5.2.1
+# test-only (pip install -r requirements-dev.txt)

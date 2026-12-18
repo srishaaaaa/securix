@@ -1,60 +1,82 @@
-from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
+import logging
 
-from . import models
+from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+
+from . import models, fraud_models  # noqa: F401  (registers tables)
+from .core import audit as _audit_hooks  # noqa: F401  (registers hash-chain hook)
+from .core import config
 from .database import engine, SessionLocal
 from .routers import auth, kyc, admin, review, fraud, integrations, partner_api, video_kyc
+from .routers import gateway, security_centre, fraud_intel, cases, compliance, simulator
 from . import auth as auth_utils
 
-models.Base.metadata.create_all(bind=engine)
+log = logging.getLogger("securix")
+
+if config.AUTO_CREATE_TABLES:
+    models.Base.metadata.create_all(bind=engine)  # production uses Alembic migrations instead
 
 app = FastAPI(
-    title="AUTHENIX API",
-    description="AI-Powered Digital KYC Verification and Fraud Detection System",
-    version="1.0.0",
+    title="SECURIX API",
+    description="AI-powered banking fraud intelligence & protection layer (KYC, transaction risk, ATO, mule detection).",
+    version="2.0.0",
 )
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # tighten this to your frontend origin in production
+    allow_origins=config.CORS_ORIGINS,
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "PATCH", "DELETE"],
+    allow_headers=["Authorization", "Content-Type", "X-API-Key"],
 )
 
-app.include_router(auth.router)
-app.include_router(kyc.router)
-app.include_router(admin.router)
-app.include_router(review.router)
-app.include_router(fraud.router)
-app.include_router(integrations.router)
-app.include_router(partner_api.router)
-app.include_router(video_kyc.router)
+
+@app.middleware("http")
+async def security_headers(request: Request, call_next):
+    resp = await call_next(request)
+    resp.headers.setdefault("X-Content-Type-Options", "nosniff")
+    resp.headers.setdefault("X-Frame-Options", "DENY")
+    resp.headers.setdefault("Referrer-Policy", "no-referrer")
+    resp.headers.setdefault("Cache-Control", "no-store")
+    if config.IS_PROD:
+        resp.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
+    return resp
+
+
+@app.exception_handler(Exception)
+async def unhandled(request: Request, exc: Exception):
+    # never leak stack traces / internals to clients
+    log.exception("Unhandled error on %s %s", request.method, request.url.path)
+    return JSONResponse(status_code=500, content={"detail": "Internal server error."})
+
+
+for r in (auth.router, kyc.router, admin.router, review.router, fraud.router, integrations.router, partner_api.router, video_kyc.router,
+          gateway.router, security_centre.router, fraud_intel.router, cases.router, compliance.router, compliance.admin_router, simulator.router):
+    app.include_router(r)
 
 
 @app.get("/api/health")
 def health():
-    return {"status": "ok", "service": "AUTHENIX API"}
+    return {"status": "ok", "service": "SECURIX API", "env": config.ENV, "simulator": config.ENABLE_SIMULATOR}
 
 
-def _seed_admin():
-    """Creates a default admin account on first run so the dashboard is
-    reachable immediately: admin@securix.io / Admin@123 (change in production)."""
+def _bootstrap_admin():
+    """Creates the first admin ONLY when SECURIX_BOOTSTRAP_ADMIN_EMAIL/PASSWORD are both
+    set. There is no built-in default account."""
+    if not (config.BOOTSTRAP_ADMIN_EMAIL and config.BOOTSTRAP_ADMIN_PASSWORD):
+        return
+    from .routers.auth import validate_password_strength
+    validate_password_strength(config.BOOTSTRAP_ADMIN_PASSWORD, config.BOOTSTRAP_ADMIN_EMAIL)
     db = SessionLocal()
     try:
-        existing = db.query(models.User).filter(models.User.email == "admin@securix.io").first()
-        if not existing:
-            admin_user = models.User(
-                full_name="AUTHENIX Admin",
-                email="admin@securix.io",
-                mobile="0000000000",
-                password_hash=auth_utils.hash_password("Admin@123"),
-                role=models.UserRole.admin,
-            )
-            db.add(admin_user)
+        if not db.query(models.User).filter(models.User.email == config.BOOTSTRAP_ADMIN_EMAIL).first():
+            db.add(models.User(full_name="SECURIX Administrator", email=config.BOOTSTRAP_ADMIN_EMAIL, mobile="0000000000",
+                               password_hash=auth_utils.hash_password(config.BOOTSTRAP_ADMIN_PASSWORD), role=models.UserRole.admin))
             db.commit()
+            log.warning("Bootstrap admin created for %s - remove SECURIX_BOOTSTRAP_ADMIN_* from the environment now.", config.BOOTSTRAP_ADMIN_EMAIL)
     finally:
         db.close()
 
 
-_seed_admin()
+_bootstrap_admin()

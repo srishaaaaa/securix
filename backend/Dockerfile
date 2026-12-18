@@ -1,4 +1,4 @@
-# Render (or any Docker host) image for the AUTHENIX backend.
+# Image for the SECURIX backend (works on Render or any Docker host).
 # Python 3.12 because mediapipe doesn't support 3.13+.
 FROM python:3.12-slim
 
@@ -25,7 +25,12 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
-RUN mkdir -p uploads
+RUN mkdir -p uploads \
+ && useradd --create-home --uid 10001 securix \
+ && chown -R securix:securix /app
+USER securix
+ENV SECURIX_ENV=production
 
 # Render sets $PORT; default to 8000 for local `docker run`.
+# Production: run `alembic upgrade head` as a release step; secrets come from the environment / KMS.
 CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]

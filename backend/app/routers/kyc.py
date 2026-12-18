@@ -27,6 +27,9 @@ from ..services import webhooks as webhooks_service
 from ..services import notify as notify_service
 from ..services import aadhaar_qr as aadhaar_qr_service
 from ..services import step_up as step_up_service
+from ..services import presentation_attack as pad_service
+from ..services import identity_risk as identity_risk_service
+from ..core import crypto, audit as audit_core
 
 router = APIRouter(prefix="/api/kyc", tags=["kyc"])
 
@@ -56,8 +59,7 @@ def image_processing_slot():
 def _save_bytes(data: bytes, prefix: str) -> str:
     fname = f"{prefix}_{uuid.uuid4().hex}.jpg"
     path = os.path.join(UPLOAD_DIR, fname)
-    with open(path, "wb") as f:
-        f.write(data)
+    crypto.write_secure_file(path, data)  # encrypted at rest
     return path
 
 
@@ -219,6 +221,9 @@ def verify_face(
     verification.face_match_score = match_score
     verification.liveness_score = liveness_result["liveness_score"]
     verification.liveness_checks_passed = ",".join(liveness_result["checks_passed"])
+    pad = pad_service.analyze_presentation_attack(frame_bytes)
+    verification.pad_score = pad["pad_score"]
+    verification.pad_indicators = ",".join(pad["indicators"])
 
     db.commit()
     db.refresh(verification)
@@ -474,6 +479,32 @@ def finalize(
     verification.fraud_network_flag = graph["flagged"]
     verification.fraud_network_size = graph["linked_count"]
 
+    # ---- Phase 4: cross-document consistency / synthetic identity indicators ----
+    qr_fields = {}
+    try:
+        qr_fields = json.loads(verification.aadhaar_qr_fields or "{}")
+    except ValueError:
+        pass
+    mobile = current_user.mobile
+    sharing = db.query(models.User).filter(models.User.mobile == mobile, models.User.id != current_user.id).count()
+    on_device = 0
+    if verification.device_id_hash:
+        on_device = db.query(models.Verification.user_id).filter(
+            models.Verification.device_id_hash == verification.device_id_hash,
+            models.Verification.user_id != verification.user_id).distinct().count()
+    names_on_doc = 1
+    if verification.ocr_doc_number:
+        names_on_doc = len({n for (n,) in db.query(models.Verification.ocr_name).filter(
+            models.Verification.ocr_doc_number == verification.ocr_doc_number,
+            models.Verification.ocr_name.isnot(None)).all() if n})
+    ident = identity_risk_service.assess_synthetic_identity(
+        profile_name=current_user.full_name, ocr_name=verification.ocr_name,
+        qr_name=qr_fields.get("name"), ocr_dob=verification.ocr_dob, qr_dob=qr_fields.get("dob"),
+        email=current_user.email, mobile=mobile, users_sharing_mobile=sharing,
+        identities_on_device=on_device, names_on_doc_number=names_on_doc)
+    verification.synthetic_identity_score = ident["score"]
+    verification.synthetic_identity_indicators = ",".join(ident["indicators"])
+
     # ---- Additional Module 4: trust score engine ----
     ti = risk_service.TrustInput(
         base_risk_score=result.risk_score,
@@ -489,6 +520,8 @@ def finalize(
         aadhaar_qr_checked=verification.document_type == "aadhaar" and verification.aadhaar_qr_present,
         aadhaar_qr_signature_valid=verification.aadhaar_qr_signature_valid,
         aadhaar_qr_mismatch_flag=verification.aadhaar_qr_mismatch_flag,
+        pad_score=verification.pad_score or 0.0,
+        synthetic_identity_score=verification.synthetic_identity_score or 0.0,
     )
     trust_result = risk_service.compute_trust_score(ti)
     verification.trust_score = trust_result["trust_score"]
@@ -690,8 +723,7 @@ def submit_step_up_selfie(
 
     doc_crop = None
     if v.document_path and os.path.exists(v.document_path):
-        with open(v.document_path, "rb") as f:
-            _, doc_crop, _ = face_service.detect_face(f.read())
+        _, doc_crop, _ = face_service.detect_face(crypto.read_secure_file(v.document_path))
 
     selfie_crop = liveness_result.get("best_frame_crop")
     match_score = face_service.face_similarity(selfie_crop, doc_crop) if doc_crop is not None else 0.0
@@ -804,8 +836,7 @@ def full_report(
     doc_image = None
     if v.document_path and os.path.exists(v.document_path):
         try:
-            with open(v.document_path, "rb") as f:
-                doc_raw = f.read()
+            doc_raw = crypto.read_secure_file(v.document_path)
             doc_image = Image.open(io.BytesIO(doc_raw))
             quality = quality_service.check_quality(doc_image)
         except Exception:
@@ -847,8 +878,7 @@ def full_report(
     selfie_crop = None
     doc_crop = None
     if v.selfie_path and os.path.exists(v.selfie_path):
-        with open(v.selfie_path, "rb") as f:
-            _, selfie_crop, _ = face_service.detect_face(f.read())
+        _, selfie_crop, _ = face_service.detect_face(crypto.read_secure_file(v.selfie_path))
     if doc_raw is not None:
         _, doc_crop, _ = face_service.detect_face(doc_raw)
     face_module = face_service.full_face_report(selfie_crop, doc_crop, v.face_match_score or 0.0)

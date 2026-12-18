@@ -1,4 +1,5 @@
 import os
+import secrets
 import bcrypt
 from datetime import datetime, timedelta
 from typing import Optional
@@ -11,10 +12,11 @@ from sqlalchemy.orm import Session
 from .database import get_db
 from . import models
 
-# In production, set SECURIX_SECRET_KEY as an environment variable.
-SECRET_KEY = os.getenv("SECURIX_SECRET_KEY", "dev-secret-change-me-in-production")
+from .core import config
+
+SECRET_KEY = config.SECRET_KEY  # no default: see core/config.py
 ALGORITHM = "HS256"
-ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 12
+ACCESS_TOKEN_EXPIRE_MINUTES = config.ACCESS_TOKEN_EXPIRE_MINUTES
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/login")
 
@@ -33,7 +35,7 @@ def verify_password(password: str, password_hash: str) -> bool:
 def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -> str:
     to_encode = data.copy()
     expire = datetime.utcnow() + (expires_delta or timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES))
-    to_encode.update({"exp": expire})
+    to_encode.update({"exp": expire, "iat": datetime.utcnow(), "jti": secrets.token_hex(8)})
     return jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
 
 

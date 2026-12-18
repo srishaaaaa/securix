@@ -8,6 +8,7 @@ from sqlalchemy import (
 from sqlalchemy.orm import relationship
 
 from .database import Base
+from .core.crypto import EncryptedText, DeterministicEncryptedText
 
 
 def gen_id():
@@ -17,6 +18,9 @@ def gen_id():
 class UserRole(str, enum.Enum):
     customer = "customer"
     admin = "admin"
+    investigator = "investigator"
+    reviewer = "reviewer"
+    compliance = "compliance"
 
 
 class VerificationStatus(str, enum.Enum):
@@ -37,6 +41,13 @@ class User(Base):
     role = Column(Enum(UserRole), default=UserRole.customer)
     created_at = Column(DateTime, default=datetime.utcnow)
 
+    # Phase 1 hardening: failed-login lockout
+    failed_logins = Column(Integer, default=0)
+    locked_until = Column(DateTime, nullable=True)
+    # Phase 5: opaque reference of the bank customer this login represents
+    # (set by the bank gateway / simulator; never the real account number)
+    customer_ref = Column(String, nullable=True, index=True)
+
     verifications = relationship("Verification", back_populates="user")
 
 
@@ -51,9 +62,9 @@ class Verification(Base):
     document_type = Column(String, nullable=True)
     document_path = Column(String, nullable=True)
     ocr_name = Column(String, nullable=True)
-    ocr_dob = Column(String, nullable=True)
-    ocr_address = Column(String, nullable=True)
-    ocr_doc_number = Column(String, nullable=True)
+    ocr_dob = Column(EncryptedText, nullable=True)
+    ocr_address = Column(EncryptedText, nullable=True)
+    ocr_doc_number = Column(DeterministicEncryptedText, nullable=True)
     ocr_confidence = Column(Float, default=0.0)
     document_format_valid = Column(Boolean, default=False)
     document_authenticity_score = Column(Float, default=0.0)
@@ -89,7 +100,7 @@ class Verification(Base):
 
     # Module 2: device fingerprint + geo-velocity ("impossible travel")
     phone_number = Column(String, nullable=True)
-    device_fingerprint = Column(Text, default="")  # raw JSON string from the client
+    device_fingerprint = Column(EncryptedText, default="")  # raw JSON string from the client
     device_id_hash = Column(String, nullable=True)  # stable hash used for graph linking
     ip_address = Column(String, nullable=True)
     geo_city = Column(String, nullable=True)
@@ -125,7 +136,7 @@ class Verification(Base):
     aadhaar_qr_present = Column(Boolean, default=False)
     aadhaar_qr_signature_valid = Column(Boolean, nullable=True)  # None = not checked
     aadhaar_qr_using_test_cert = Column(Boolean, default=True)
-    aadhaar_qr_fields = Column(Text, default="{}")       # JSON of QR-signed demographic fields
+    aadhaar_qr_fields = Column(EncryptedText, default="{}")       # JSON of QR-signed demographic fields
     aadhaar_qr_mismatch_flag = Column(Boolean, default=False)  # QR fields vs OCR fields disagree
     aadhaar_qr_notes = Column(Text, default="")
 
@@ -141,6 +152,12 @@ class Verification(Base):
     step_up_method = Column(String, nullable=True)              # otp / selfie (for second_factor only)
     step_up_reason = Column(Text, default="")
     step_up_completed_at = Column(DateTime, nullable=True)
+
+    # Phase 1/4: presentation-attack + synthetic-identity indicators (additive)
+    pad_score = Column(Float, default=0.0)          # 0-100, higher = more suspicious
+    pad_indicators = Column(Text, default="")       # comma separated
+    synthetic_identity_score = Column(Float, default=0.0)  # 0-100, higher = more suspicious
+    synthetic_identity_indicators = Column(Text, default="")
 
     # Module 6 - decision
     status = Column(Enum(VerificationStatus), default=VerificationStatus.pending)
@@ -161,6 +178,10 @@ class AuditLog(Base):
     action = Column(String, nullable=False)
     detail = Column(Text, default="")
     created_at = Column(DateTime, default=datetime.utcnow)
+    # tamper-evident hash chain (see core/audit.py)
+    seq = Column(Integer, nullable=True, unique=True, index=True)
+    prev_hash = Column(String, nullable=True)
+    entry_hash = Column(String, nullable=True)
 
 
 class ReviewPriority(str, enum.Enum):
@@ -215,7 +236,7 @@ class IdentityLink(Base):
     verification_id = Column(String, ForeignKey("verifications.id"), nullable=False)
     device_id_hash = Column(String, nullable=True, index=True)
     phone_number = Column(String, nullable=True, index=True)
-    id_number = Column(String, nullable=True, index=True)
+    id_number = Column(DeterministicEncryptedText, nullable=True, index=True)
     created_at = Column(DateTime, default=datetime.utcnow)
 
 

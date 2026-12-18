@@ -95,4 +95,5 @@ def otp_matches(otp: str, verification_id: str, stored_hash: str) -> bool:
 # wanted, purely so the flow is testable end-to-end without real SMS/email
 # credentials. Real deployments should set SECURIX_HIDE_DEV_OTP=1.
 def should_expose_dev_otp() -> bool:
-    return os.getenv("SECURIX_HIDE_DEV_OTP", "0") != "1"
+    from ..core import config
+    return config.EXPOSE_DEV_OTP

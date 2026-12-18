@@ -7,7 +7,7 @@ class UserCreate(BaseModel):
     full_name: str = Field(..., min_length=2, max_length=100)
     email: EmailStr
     mobile: str = Field(..., min_length=7, max_length=15)
-    password: str = Field(..., min_length=6, max_length=72)
+    password: str = Field(..., min_length=10, max_length=72)
 
 
 class UserLogin(BaseModel):
@@ -22,6 +22,7 @@ class UserOut(BaseModel):
     mobile: str
     role: str
     created_at: datetime
+    customer_ref: Optional[str] = None
 
     class Config:
         from_attributes = True

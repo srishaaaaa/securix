@@ -1,0 +1,123 @@
+{
+  "dataset": {
+    "seed": 7,
+    "customers": 120,
+    "days": 60,
+    "transactions_scored": 6190,
+    "fraud_txns": 90,
+    "legit_txns": 6094,
+    "synthetic": true
+  },
+  "operating_point_alert_on_medium_or_high": {
+    "tp": 90,
+    "fp": 53,
+    "tn": 6041,
+    "fn": 0,
+    "precision": 0.629,
+    "recall": 1.0,
+    "false_positive_rate": 0.0087,
+    "false_negative_rate": 0.0
+  },
+  "operating_point_hold_on_high": {
+    "tp": 70,
+    "fp": 1,
+    "tn": 6093,
+    "fn": 20,
+    "precision": 0.986,
+    "recall": 0.778,
+    "false_positive_rate": 0.0002,
+    "false_negative_rate": 0.222
+  },
+  "per_fraud_scenario": {
+    "night_ato": {
+      "n": 8,
+      "alerted": 8,
+      "held": 8,
+      "recall_alert": 1.0,
+      "recall_hold": 1.0
+    },
+    "card_testing_split": {
+      "n": 48,
+      "alerted": 48,
+      "held": 31,
+      "recall_alert": 1.0,
+      "recall_hold": 0.646
+    },
+    "ato_new_device": {
+      "n": 26,
+      "alerted": 26,
+      "held": 26,
+      "recall_alert": 1.0,
+      "recall_hold": 1.0
+    },
+    "social_engineering": {
+      "n": 8,
+      "alerted": 8,
+      "held": 5,
+      "recall_alert": 1.0,
+      "recall_hold": 0.625
+    }
+  },
+  "hard_negatives": {
+    "hn_rent": {
+      "n": 154,
+      "alerted": 29,
+      "held": 0,
+      "alert_rate": 0.188
+    },
+    "hn_travel": {
+      "n": 13,
+      "alerted": 0,
+      "held": 0,
+      "alert_rate": 0.0
+    },
+    "hn_new_payee": {
+      "n": 14,
+      "alerted": 1,
+      "held": 0,
+      "alert_rate": 0.071
+    },
+    "hn_new_phone": {
+      "n": 18,
+      "alerted": 0,
+      "held": 0,
+      "alert_rate": 0.0
+    },
+    "hn_big_purchase": {
+      "n": 7,
+      "alerted": 7,
+      "held": 1,
+      "alert_rate": 1.0
+    }
+  },
+  "detection_latency": {
+    "incidents": 33,
+    "missed_incidents": 0,
+    "fraud_payments_before_first_alert_median": 0,
+    "share_incidents_alerted_on_first_payment": 1.0
+  },
+  "scoring_latency_ms": {
+    "p50": 34.8,
+    "p95": 47.97,
+    "max": 64.69
+  },
+  "mule_detection": {
+    "mule_accounts_in_data": 6,
+    "flagged": 9,
+    "true_positive": 5,
+    "precision": 0.556,
+    "recall": 0.833,
+    "false_positive_accounts": [
+      "ACC0015",
+      "ACC0030",
+      "ACC0043",
+      "ACC0072"
+    ],
+    "clusters": 1
+  },
+  "thresholds": {
+    "medium": 30.0,
+    "high": 60.0
+  },
+  "model_version": "rules-v1+iforest-v1"
+}

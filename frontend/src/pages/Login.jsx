@@ -17,7 +17,7 @@ export default function Login() {
     setLoading(true);
     try {
       const user = await login(form.email, form.password);
-      navigate(user.role === "admin" ? "/admin" : "/dashboard");
+      navigate(user.role === "admin" ? "/admin" : user.role === "customer" ? "/dashboard" : "/fraud");
     } catch (err) {
       setError(err?.response?.data?.detail || "Login failed. Check your credentials.");
     } finally {
@@ -74,9 +74,6 @@ export default function Login() {
           {!loading && <ArrowRight className="btn-arrow h-4 w-4" />}
         </button>
 
-        <p className="mt-6 rounded-xl border border-dashed border-white/[0.08] px-4 py-3 text-center text-xs text-ink-500">
-          Demo admin: <span className="font-mono text-ink-300">admin@securix.io</span> / <span className="font-mono text-ink-300">Admin@123</span>
-        </p>
       </form>
 
       <p className="mt-6 text-center text-sm text-ink-500">

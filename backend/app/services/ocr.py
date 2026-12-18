@@ -51,24 +51,40 @@ _PIN_CODE_RE = re.compile(r"\b\d{6}\b")
 _CONNECTOR_WORDS = {"OF", "AND", "THE", "FOR", "TO", "IN", "A", "AN", "IS", "ON", "&"}
 
 
-def _verhoeff_check(number: str) -> bool:
-    """Lightweight structural check for a 12-digit Aadhaar-style number.
+_V_D = [
+    [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], [1, 2, 3, 4, 0, 6, 7, 8, 9, 5], [2, 3, 4, 0, 1, 7, 8, 9, 5, 6],
+    [3, 4, 0, 1, 2, 8, 9, 5, 6, 7], [4, 0, 1, 2, 3, 9, 5, 6, 7, 8], [5, 9, 8, 7, 6, 0, 4, 3, 2, 1],
+    [6, 5, 9, 8, 7, 1, 0, 4, 3, 2], [7, 6, 5, 9, 8, 2, 1, 0, 4, 3], [8, 7, 6, 5, 9, 3, 2, 1, 0, 4],
+    [9, 8, 7, 6, 5, 4, 3, 2, 1, 0],
+]
+_V_P = [
+    [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], [1, 5, 7, 6, 2, 8, 3, 0, 9, 4], [5, 8, 0, 3, 7, 9, 6, 1, 4, 2],
+    [8, 9, 1, 6, 0, 4, 3, 5, 2, 7], [9, 4, 5, 3, 1, 2, 6, 8, 7, 0], [4, 2, 8, 6, 5, 7, 3, 9, 0, 1],
+    [2, 7, 9, 3, 8, 0, 6, 4, 1, 5], [7, 0, 4, 6, 9, 1, 3, 2, 5, 8],
+]
 
-    This is NOT the real Verhoeff algorithm table (that requires UIDAI's
-    exact multiplication/permutation tables) - it's a structural sanity
-    check (length + all-digit + not all-repeating) used as a stand-in so
-    the pipeline has something concrete to validate against.
-    """
+
+def _verhoeff_check(number: str) -> bool:
+    """Aadhaar number validation: 12 digits, first digit 2-9 (UIDAI never
+    issues numbers starting with 0/1), and a valid Verhoeff checksum. This is
+    an arithmetic validity check only - it does NOT prove the number was
+    issued; that needs authorised UIDAI verification."""
     digits = number.replace(" ", "")
-    if len(digits) != 12 or not digits.isdigit():
+    if len(digits) != 12 or not digits.isdigit() or digits[0] in "01":
         return False
-    if len(set(digits)) == 1:  # all same digit -> obviously fake
-        return False
-    return True
+    c = 0
+    for i, ch in enumerate(reversed(digits)):
+        c = _V_D[c][_V_P[i % 8][int(ch)]]
+    return c == 0
+
+
+# 4th PAN character encodes the holder category (Income Tax Dept scheme)
+_PAN_HOLDER_TYPES = set("PCHFATBLJG")
 
 
 def _pan_structural_check(pan: str) -> bool:
-    return bool(PAN_RE.fullmatch(pan))
+    pan = pan.upper()
+    return bool(PAN_RE.fullmatch(pan)) and pan[3] in _PAN_HOLDER_TYPES
 
 
 # row-strip height used to keep full-size temporaries small on large photos

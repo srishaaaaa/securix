@@ -110,6 +110,9 @@ TRUST_RULES = {
     # == "aadhaar" verifications where a QR was actually found & decoded)
     "aadhaar_qr_signature_invalid": 30,
     "aadhaar_qr_data_mismatch": 25,
+    # Phase 1/4 additive rules (heuristic weights - uncalibrated, see docs/EVALUATION.md)
+    "presentation_attack_suspected": 20,
+    "synthetic_identity_indicators": 20,
 }
 
 
@@ -130,6 +133,8 @@ class TrustInput:
     aadhaar_qr_checked: bool = False
     aadhaar_qr_signature_valid: Optional[bool] = None
     aadhaar_qr_mismatch_flag: bool = False
+    pad_score: float = 0.0                 # 0-100 higher = more suspicious
+    synthetic_identity_score: float = 0.0  # 0-100 higher = more suspicious
 
 
 def compute_trust_score(ti: TrustInput) -> dict:
@@ -173,6 +178,12 @@ def compute_trust_score(ti: TrustInput) -> dict:
 
     if ti.aadhaar_qr_mismatch_flag:
         add("aadhaar_qr_data_mismatch", "Aadhaar Secure QR data disagrees with printed/OCR-read fields")
+
+    if ti.pad_score >= 50:
+        add("presentation_attack_suspected", "Possible screen/photo replay in face capture")
+
+    if ti.synthetic_identity_score >= 40:
+        add("synthetic_identity_indicators", "Identity data shows synthetic/inconsistent indicators")
 
     # start from the inverse of the base risk engine's score, then layer the
     # additional-module penalties on top so nothing here silently overrides

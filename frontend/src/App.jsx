@@ -11,6 +11,8 @@ import Dashboard from "./pages/Dashboard";
 import AdminDashboard from "./pages/AdminDashboard";
 import VerificationProgress from "./pages/VerificationProgress";
 import FraudNetwork from "./pages/FraudNetwork";
+import SecurityCentre from "./pages/SecurityCentre";
+import FraudIntel from "./pages/FraudIntel";
 
 function App() {
   return (
@@ -63,6 +65,8 @@ function App() {
                   </ProtectedRoute>
                 }
               />
+              <Route path="/security" element={<ProtectedRoute customerOnly><SecurityCentre /></ProtectedRoute>} />
+              <Route path="/fraud" element={<ProtectedRoute staffOnly><FraudIntel /></ProtectedRoute>} />
             </Routes>
           </main>
         </div>
