@@ -2,7 +2,23 @@ import axios from "axios";
 
 const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:8000";
 
-const client = axios.create({ baseURL: API_BASE, timeout: 90000 }) // free-tier hosts can take ~60 s to wake;
+// free-tier hosts sleep when idle and can take ~60 s to wake
+const client = axios.create({ baseURL: API_BASE, timeout: 90000 });
+
+// Start waking the backend as soon as the site opens (fire and forget).
+if (typeof window !== "undefined") fetch(`${API_BASE}/api/health`, { mode: "no-cors" }).catch(() => {});
+
+// A sleeping/restarting host answers 502/503/504 or nothing at all. Those requests never
+// reached the app, so retrying is safe: up to 5 tries, ~10 s apart (~50 s of waking time).
+client.interceptors.response.use(undefined, async (err) => {
+  const cfg = err.config;
+  const status = err.response?.status;
+  const transient = !err.response || [502, 503, 504].includes(status);
+  if (!cfg || !transient || (cfg._tries || 0) >= 4) return Promise.reject(err);
+  cfg._tries = (cfg._tries || 0) + 1;
+  await new Promise((r) => setTimeout(r, 10000));
+  return client(cfg);
+});
 
 client.interceptors.request.use((config) => {
   const token = localStorage.getItem("securix_token");
