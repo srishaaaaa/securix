@@ -131,3 +131,24 @@ def test_security_headers_and_cors(client):
 def test_dev_otp_not_exposed_by_default():
     from app.services import step_up
     assert step_up.should_expose_dev_otp() is False
+
+
+def test_dev_default_admin_only_in_development(monkeypatch):
+    from app import main
+    from app.database import SessionLocal
+    from app import models
+    monkeypatch.setattr(config, "BOOTSTRAP_ADMIN_EMAIL", None)
+    monkeypatch.setattr(config, "BOOTSTRAP_ADMIN_PASSWORD", None)
+    db = SessionLocal()
+    try:
+        monkeypatch.setattr(config, "IS_PROD", True)
+        main._bootstrap_admin()
+        assert db.query(models.User).filter_by(email="admin@gmail.com").first() is None  # never in production
+        monkeypatch.setattr(config, "IS_PROD", False)
+        main._bootstrap_admin()
+        u = db.query(models.User).filter_by(email="admin@gmail.com").first()
+        assert u and u.role == models.UserRole.admin
+        from app import auth
+        assert auth.verify_password("admin123", u.password_hash)
+    finally:
+        db.close()

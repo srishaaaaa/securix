@@ -61,20 +61,32 @@ def health():
     return {"status": "ok", "service": "SECURIX API", "env": config.ENV, "simulator": config.ENABLE_SIMULATOR}
 
 
+DEV_ADMIN_EMAIL, DEV_ADMIN_PASSWORD = "admin@gmail.com", "admin123"
+
+
 def _bootstrap_admin():
-    """Creates the first admin ONLY when SECURIX_BOOTSTRAP_ADMIN_EMAIL/PASSWORD are both
-    set. There is no built-in default account."""
-    if not (config.BOOTSTRAP_ADMIN_EMAIL and config.BOOTSTRAP_ADMIN_PASSWORD):
+    """First administrator.
+
+    * SECURIX_BOOTSTRAP_ADMIN_EMAIL/PASSWORD set  -> that account (password policy enforced).
+    * Otherwise, ONLY when SECURIX_ENV=development -> the local convenience account
+      admin@gmail.com / admin123 (deliberately weak; never created in production).
+    """
+    if config.BOOTSTRAP_ADMIN_EMAIL and config.BOOTSTRAP_ADMIN_PASSWORD:
+        from .routers.auth import validate_password_strength
+        validate_password_strength(config.BOOTSTRAP_ADMIN_PASSWORD, config.BOOTSTRAP_ADMIN_EMAIL)
+        email, password, dev = config.BOOTSTRAP_ADMIN_EMAIL, config.BOOTSTRAP_ADMIN_PASSWORD, False
+    elif not config.IS_PROD:
+        email, password, dev = DEV_ADMIN_EMAIL, DEV_ADMIN_PASSWORD, True
+    else:
         return
-    from .routers.auth import validate_password_strength
-    validate_password_strength(config.BOOTSTRAP_ADMIN_PASSWORD, config.BOOTSTRAP_ADMIN_EMAIL)
     db = SessionLocal()
     try:
-        if not db.query(models.User).filter(models.User.email == config.BOOTSTRAP_ADMIN_EMAIL).first():
-            db.add(models.User(full_name="SECURIX Administrator", email=config.BOOTSTRAP_ADMIN_EMAIL, mobile="0000000000",
-                               password_hash=auth_utils.hash_password(config.BOOTSTRAP_ADMIN_PASSWORD), role=models.UserRole.admin))
+        if not db.query(models.User).filter(models.User.email == email).first():
+            db.add(models.User(full_name="SECURIX Administrator", email=email, mobile="0000000000",
+                               password_hash=auth_utils.hash_password(password), role=models.UserRole.admin))
             db.commit()
-            log.warning("Bootstrap admin created for %s - remove SECURIX_BOOTSTRAP_ADMIN_* from the environment now.", config.BOOTSTRAP_ADMIN_EMAIL)
+            log.warning("DEVELOPMENT admin %s created with a known password - never use this outside local development." % email if dev
+                        else "Bootstrap admin created for %s - remove SECURIX_BOOTSTRAP_ADMIN_* from the environment now." % email)
     finally:
         db.close()
 

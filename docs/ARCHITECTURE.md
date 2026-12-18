@@ -11,7 +11,7 @@
 ### Security issues found in v1 and their fix
 | # | Issue | Fix (v2) |
 |---|---|---|
-| 1 | Seeded admin `admin@securix.io / Admin@123` on every start (and shown on the login page) | Removed. First admin only via `SECURIX_BOOTSTRAP_ADMIN_*` env vars; UI text removed. |
+| 1 | Seeded admin `admin@securix.io / Admin@123` on every start (and shown on the login page) | Removed from production and from the UI. First admin via `SECURIX_BOOTSTRAP_ADMIN_*`; in `SECURIX_ENV=development` only, a local `admin@gmail.com` / `admin123` account is seeded for convenience (never in production). |
 | 2 | Known default JWT secret | `core/config.py`: required in production; dev uses a generated per-machine key. |
 | 3 | CORS `*` with credentials | Explicit origin list (`SECURIX_CORS_ORIGINS`), limited methods/headers. |
 | 4 | No rate limiting / lockout / password policy | Sliding-window limiter (Redis-capable), 5-failure lockout (423), 10-char policy, generic login errors. |

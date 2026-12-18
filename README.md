@@ -33,7 +33,8 @@ cd backend
 python -m venv .venv && source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements-dev.txt
 
-# one-time first admin (no default account exists). Remove these two variables afterwards.
+# first admin: in development a local account admin@gmail.com / admin123 is created automatically;
+# in production (or to choose your own) set these two variables once, then remove them:
 export SECURIX_BOOTSTRAP_ADMIN_EMAIL=you@yourbank.example
 export SECURIX_BOOTSTRAP_ADMIN_PASSWORD='choose-a-strong-Passw0rd'
 uvicorn app.main:app --reload --port 8000                  # API docs at http://localhost:8000/docs
