@@ -17,6 +17,7 @@ from .. import models, schemas, auth as auth_utils
 from ..database import get_db
 from ..services import ocr as ocr_service
 from ..services import face as face_service
+from ..services import face_embedding
 from ..services import risk as risk_service
 from ..services import forgery as forgery_service
 from ..services import quality as quality_service
@@ -41,6 +42,7 @@ VALID_DOC_TYPES = {"aadhaar", "pan", "passport", "driving_license"}
 # in-memory cache of the best face crop per verification, so step 2 can
 # compare the selfie against the document photo without re-decoding files
 _doc_face_cache: dict[str, "object"] = {}
+_doc_emb_cache: dict[str, "object"] = {}
 
 # Image-heavy endpoints are plain `def` so FastAPI runs them in its
 # threadpool: a slow OCR/forgery pass then no longer blocks the event loop
@@ -166,6 +168,9 @@ def upload_document(
     db.refresh(verification)
 
     # cache a face crop from the document photo (if any) for later matching
+    doc_emb = face_embedding.embed(raw)
+    if doc_emb is not None:
+        _doc_emb_cache[verification.id] = doc_emb
     detected, crop, _ = face_service.detect_face(raw)
     if detected:
         # copy: crop is a view that would otherwise keep the whole
@@ -210,8 +215,12 @@ def verify_face(
 
     selfie_crop = liveness_result.get("best_frame_crop")
     doc_crop = _doc_face_cache.get(verification_id)
-    match_score = face_service.face_similarity(selfie_crop, doc_crop) if doc_crop is not None else 55.0
-    if doc_crop is None:
+    emb_score = face_embedding.best_match(frame_bytes, _doc_emb_cache.get(verification_id))
+    if emb_score is not None:
+        match_score = emb_score
+    else:
+        match_score = face_service.face_similarity(selfie_crop, doc_crop) if doc_crop is not None else 55.0
+    if doc_crop is None and emb_score is None:
         # no detectable photo on the document scan - don't penalize the user
         # for a document-image-quality issue, but flag it for the admin
         verification.fraud_notes = (verification.fraud_notes or "") + " No face detected on document photo; match score defaulted."
@@ -236,6 +245,7 @@ def verify_face(
     db.commit()
 
     _doc_face_cache.pop(verification_id, None)
+    _doc_emb_cache.pop(verification_id, None)
     return verification
 
 
@@ -726,7 +736,14 @@ def submit_step_up_selfie(
         _, doc_crop, _ = face_service.detect_face(crypto.read_secure_file(v.document_path))
 
     selfie_crop = liveness_result.get("best_frame_crop")
-    match_score = face_service.face_similarity(selfie_crop, doc_crop) if doc_crop is not None else 0.0
+    doc_emb = None
+    if v.document_path and os.path.exists(v.document_path):
+        doc_emb = face_embedding.embed(crypto.read_secure_file(v.document_path))
+    emb_score = face_embedding.best_match(frame_bytes, doc_emb)
+    if emb_score is not None:
+        match_score = emb_score
+    else:
+        match_score = face_service.face_similarity(selfie_crop, doc_crop) if doc_crop is not None else 0.0
 
     v.step_up_method = "selfie"
     passed = (
@@ -883,6 +900,7 @@ def full_report(
         _, doc_crop, _ = face_service.detect_face(doc_raw)
     face_module = face_service.full_face_report(selfie_crop, doc_crop, v.face_match_score or 0.0)
     face_module["face_detected"] = v.face_detected
+    face_module["method"] = face_embedding.METHOD if face_embedding.available() else "orb-fallback"
 
     # ---- 5. Liveness module ----
     liveness_module = {
