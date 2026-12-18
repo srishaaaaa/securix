@@ -91,11 +91,11 @@ export default function Register() {
           id="reg-password"
           type="password"
           required
-          minLength={6}
+          minLength={10}
           autoComplete="new-password"
           value={form.password}
           onChange={update("password")}
-          placeholder="At least 6 characters"
+          placeholder="10+ chars: upper, lower and a number"
           className="field mb-7"
         />
 
