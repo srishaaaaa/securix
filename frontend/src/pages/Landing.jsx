@@ -276,7 +276,7 @@ export default function Landing() {
             >
               <Magnetic className="w-full xs:w-auto">
                 <Link
-                  to={user ? (user.role === "admin" ? "/admin" : "/verify") : "/register"}
+                  to={user ? (user.role === "admin" ? "/admin" : "/bank") : "/register"}
                   className="btn btn-light btn-lg w-full xs:w-auto"
                 >
                   {user ? "Go to dashboard" : "Open secure account"}

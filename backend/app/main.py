@@ -5,13 +5,13 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from . import models, fraud_models  # noqa: F401  (registers tables)
+from . import models, fraud_models, bank_models  # noqa: F401  (registers tables)
 from .core import audit as _audit_hooks  # noqa: F401  (registers hash-chain hook)
 from .core import config
 from .database import engine, SessionLocal
 import importlib
 
-from .routers import auth, gateway, security_centre, fraud_intel, cases, compliance, simulator
+from .routers import auth, bank, gateway, security_centre, fraud_intel, cases, compliance, simulator
 from . import auth as auth_utils
 
 log = logging.getLogger("securix")
@@ -33,7 +33,7 @@ app.add_middleware(
     allow_origin_regex=None if config.IS_PROD else r"^http://(localhost|127\.0\.0\.1)(:\d+)?$",
     allow_credentials=True,
     allow_methods=["GET", "POST", "PATCH", "DELETE"],
-    allow_headers=["Authorization", "Content-Type", "X-API-Key"],
+    allow_headers=["Authorization", "Content-Type", "X-API-Key", "X-Device-Id"],
 )
 
 
@@ -57,7 +57,7 @@ async def unhandled(request: Request, exc: Exception):
 
 
 for r in (auth.router, gateway.router, security_centre.router, fraud_intel.router, cases.router,
-          compliance.router, compliance.admin_router, simulator.router):
+          compliance.router, compliance.admin_router, simulator.router, bank.router):
     app.include_router(r)
 
 # Image/OCR/biometric routers need heavy native libraries (OpenCV, Tesseract,

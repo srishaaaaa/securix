@@ -23,6 +23,10 @@ _NET_CACHE: dict = {"key": None, "val": None}
 NET_TTL_SECONDS = 20  # scoring tolerates slightly stale network data; keeps per-transaction latency low
 
 
+def invalidate_network_cache():
+    _NET_CACHE.update(key=None, val=None, at=0)
+
+
 def network_snapshot(db: Session, days: int = 30, include_simulated: bool = True):
     import time
     now = time.monotonic()

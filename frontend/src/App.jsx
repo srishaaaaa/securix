@@ -6,6 +6,7 @@ import { ProtectedRoute } from "./components/ProtectedRoute";
 import Landing from "./pages/Landing";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
+import Bank from "./pages/Bank";
 import KycFlow from "./pages/KycFlow";
 import Dashboard from "./pages/Dashboard";
 import AdminDashboard from "./pages/AdminDashboard";
@@ -65,6 +66,7 @@ function App() {
                   </ProtectedRoute>
                 }
               />
+              <Route path="/bank" element={<ProtectedRoute customerOnly><Bank /></ProtectedRoute>} />
               <Route path="/security" element={<ProtectedRoute customerOnly><SecurityCentre /></ProtectedRoute>} />
               <Route path="/fraud" element={<ProtectedRoute staffOnly><FraudIntel /></ProtectedRoute>} />
             </Routes>

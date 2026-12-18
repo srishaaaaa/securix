@@ -1,15 +1,15 @@
 import { useEffect, useId, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "framer-motion";
-import { LogOut, LayoutDashboard, ScanFace, ArrowUpRight, X, LogIn, UserPlus, Activity, ShieldCheck } from "lucide-react";
+import { LogOut, LayoutDashboard, ScanFace, ArrowUpRight, X, LogIn, UserPlus, Activity, ShieldCheck, Landmark } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import Cursor from "./Cursor";
 import Atmosphere from "./Atmosphere";
 
 const STAFF_ROLES = ["admin", "investigator", "reviewer", "compliance"];
 export const isStaff = (u) => !!u && STAFF_ROLES.includes(u.role);
-const homeFor = (u) => (u.role === "admin" ? "/admin" : u.role === "customer" ? "/dashboard" : "/fraud");
-const homeLabel = (u) => (u.role === "admin" ? "Console" : u.role === "customer" ? "Dashboard" : "Fraud desk");
+const homeFor = (u) => (u.role === "admin" ? "/admin" : u.role === "customer" ? "/bank" : "/fraud");
+const homeLabel = (u) => (u.role === "admin" ? "Console" : u.role === "customer" ? "Net banking" : "Fraud desk");
 
 /** The AUTHENIX mark: an iris ring around a verified core. */
 export function Logo({ className = "h-8 w-8" }) {
@@ -197,8 +197,8 @@ function PublicNav() {
             >
               {(user
                 ? [
-                    { to: homeFor(user), label: homeLabel(user), Icon: LayoutDashboard },
-                    ...(user.role === "customer" ? [{ to: "/verify", label: "Verify identity", Icon: ScanFace }, { to: "/security", label: "Security Centre", Icon: ShieldCheck }] : []),
+                    { to: homeFor(user), label: homeLabel(user), Icon: user.role === "customer" ? Landmark : LayoutDashboard },
+                    ...(user.role === "customer" ? [{ to: "/verify", label: "Verify identity", Icon: ScanFace }, { to: "/dashboard", label: "My verification", Icon: LayoutDashboard }, { to: "/security", label: "Security Centre", Icon: ShieldCheck }] : []),
                     ...(user.role === "admin" ? [{ to: "/fraud", label: "Fraud intelligence", Icon: ShieldCheck }] : []),
                   ]
                 : [
@@ -266,8 +266,8 @@ function AppNav() {
   const isActive = (path) => location.pathname.startsWith(path);
 
   const items = [
-    { to: homeFor(user), label: homeLabel(user), Icon: LayoutDashboard },
-    ...(user.role === "customer" ? [{ to: "/verify", label: "Verify identity", Icon: ScanFace }, { to: "/security", label: "Security Centre", Icon: ShieldCheck }] : []),
+    { to: homeFor(user), label: homeLabel(user), Icon: user.role === "customer" ? Landmark : LayoutDashboard },
+    ...(user.role === "customer" ? [{ to: "/verify", label: "Verify identity", Icon: ScanFace }, { to: "/dashboard", label: "My verification", Icon: LayoutDashboard }, { to: "/security", label: "Security Centre", Icon: ShieldCheck }] : []),
                     ...(user.role === "admin" ? [{ to: "/fraud", label: "Fraud intelligence", Icon: ShieldCheck }] : []),
   ];
   const doLogout = () => {

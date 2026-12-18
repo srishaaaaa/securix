@@ -216,6 +216,9 @@ def decide(case_id: str, body: DecisionIn, user=Depends(require_permission("case
         t = db.query(Transaction).filter_by(txn_ref=ref).first()
         if t and body.decision != "inconclusive":
             t.label = "fraud" if body.decision == "confirmed_fraud" else "legit"
+    from ..modules import bank as bank_service   # applies the decision to a held demo-bank payment, if any
+    for ref in refs:
+        bank_service.on_case_decision(db, ref, body.decision)
     db.add(CaseEvent(case_id=c.id, actor_id=user.id, event_type="decision", detail=f"{body.decision}: {body.rationale}"))
     audit.log(db, "case:decision", f"case={c.case_ref} decision={body.decision}", user_id=user.id, commit=False)
     db.commit()

@@ -18,7 +18,7 @@ export default function Login() {
     setLoading(true);
     try {
       const user = await login(form.email, form.password);
-      navigate(user.role === "admin" ? "/admin" : user.role === "customer" ? "/dashboard" : "/fraud");
+      navigate(user.role === "admin" ? "/admin" : user.role === "customer" ? "/bank" : "/fraud");
     } catch (err) {
       setError(apiError(err, "Login failed. Check your credentials."));
     } finally {

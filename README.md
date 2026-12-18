@@ -92,3 +92,15 @@ docker compose up --build                   # Postgres + Redis + API (needs .env
   PAN/Aadhaar *issuance* checks need authorised NSDL/UIDAI services (not available here).
 * Compliance with RBI / UIDAI / PMLA / CERT-In / DPDP is **not claimed**; see `docs/SECURITY.md` for what is
   implemented and what remains organisational work (independent pen-test, DPIA, retention schedule, KMS, SOC).
+
+
+## Demo bank (simulated) - see the whole journey
+
+`/bank` is a customer net-banking portal that sits on top of the fraud layer, so you can *show* SECURIX protecting a bank:
+
+1. **Onboarding:** register -> identity verification (KYC) -> the savings account opens only once KYC is approved.
+2. **Banking:** balance, statement (search + CSV), payees, UPI/IMPS/NEFT/RTGS payments, debit-card controls.
+3. **Fraud check inside every payment:** low risk completes; medium shows a scam warning and needs the customer's password; high is **held**, an alert + investigator case is opened, and the customer is told why. When staff decide the case (Fraud intelligence -> Cases) the held payment is released or blocked.
+4. **Demo lab:** five one-click stories (everyday payment, urgent scam payee, unknown-device takeover, payment to a mule account, rapid test payments) that run through the real risk engine, plus "Reset my demo".
+
+All money, accounts and the mule ring are **simulated and labelled as such**; nothing connects to a real bank, and no screen claims otherwise.

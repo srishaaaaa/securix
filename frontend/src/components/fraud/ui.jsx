@@ -3,6 +3,7 @@ import { ShieldAlert, AlertTriangle, CheckCircle2, Loader2, X } from "lucide-rea
 
 /** Pull a readable message out of an axios error (FastAPI returns {detail}). */
 export function errMsg(e) {
+  if (typeof e === "string") return e;
   const d = e?.response?.data?.detail;
   if (typeof d === "string") return d;
   if (Array.isArray(d)) return d.map((x) => x.msg).join("; ");

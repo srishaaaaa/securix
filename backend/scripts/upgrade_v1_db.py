@@ -15,7 +15,7 @@ os.environ.setdefault("SECURIX_DATA_KEY", "migration-only")
 
 from sqlalchemy import inspect, text  # noqa: E402
 
-from app import fraud_models, models  # noqa: E402,F401
+from app import bank_models, fraud_models, models  # noqa: E402,F401
 from app.database import Base, engine  # noqa: E402
 
 ADD = {

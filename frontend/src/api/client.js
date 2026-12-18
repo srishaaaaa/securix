@@ -20,13 +20,42 @@ client.interceptors.response.use(undefined, async (err) => {
   return client(cfg);
 });
 
+// Stable per-browser id: the fraud engine uses it to tell a customer's usual device from a new one.
+function deviceId() {
+  let id = localStorage.getItem("securix_device_id");
+  if (!id) {
+    id = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now());
+    localStorage.setItem("securix_device_id", id);
+  }
+  return id;
+}
+
 client.interceptors.request.use((config) => {
+  config.headers["X-Device-Id"] = deviceId();
   const token = localStorage.getItem("securix_token");
   if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;
 });
 
 export const api = {
+  // ---- demo bank (simulated money)
+  bankOverview: () => client.get("/api/bank/overview"),
+  bankOpen: () => client.post("/api/bank/open-account"),
+  bankStatement: (q) => client.get("/api/bank/statement", { params: q ? { q } : {} }),
+  bankStatementCsv: () => client.get("/api/bank/statement.csv", { responseType: "blob" }),
+  bankPayees: () => client.get("/api/bank/payees"),
+  bankAddPayee: (p) => client.post("/api/bank/payees", p),
+  bankRemovePayee: (id) => client.delete(`/api/bank/payees/${id}`),
+  bankPay: (p) => client.post("/api/bank/payments", p),
+  bankPayments: () => client.get("/api/bank/payments"),
+  bankConfirm: (ref, current_password) => client.post(`/api/bank/payments/${ref}/confirm`, { current_password }),
+  bankCancel: (ref, not_me = false) => client.post(`/api/bank/payments/${ref}/cancel`, { not_me }),
+  bankCards: () => client.get("/api/bank/cards"),
+  bankCardAction: (id, action) => client.post(`/api/bank/cards/${id}`, { action }),
+  bankScenarios: () => client.get("/api/bank/demo/scenarios"),
+  bankRunScenario: (key) => client.post(`/api/bank/demo/scenarios/${key}`),
+  bankReset: () => client.post("/api/bank/demo/reset"),
+
   register: (payload) => client.post("/api/auth/register", payload),
   login: (email, password) => {
     const form = new URLSearchParams();
