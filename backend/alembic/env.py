@@ -16,7 +16,7 @@ from app.database import Base  # noqa: E402
 config = context.config
 if config.config_file_name:
     fileConfig(config.config_file_name)
-url = os.getenv("DATABASE_URL", "sqlite:///./securix.db")
+from app.database import DATABASE_URL as url
 target_metadata = Base.metadata
 
 

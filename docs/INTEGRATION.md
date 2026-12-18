@@ -88,3 +88,18 @@ Timestamps with offsets are converted to UTC. All inputs are validated (`422`); 
 3. On the **backend** set `SECURIX_CORS_ORIGINS=https://<your-app>.vercel.app` (comma-separate several). The localhost wildcard is development-only.
 4. The FastAPI backend needs a long-running host (Render, Railway, Fly, a VM, Docker) with Postgres via `DATABASE_URL`; it is not a good fit for Vercel serverless (SQLite files, OCR/OpenCV, in-memory rate limits).
 5. In production (`SECURIX_ENV=production`) the development admin `admin@gmail.com / admin123` is **never created**. Create the first admin with `SECURIX_BOOTSTRAP_ADMIN_EMAIL` / `SECURIX_BOOTSTRAP_ADMIN_PASSWORD` (a strong password), start once, then remove both variables.
+
+## Deploying the backend on Render (Docker)
+
+Service type: Web Service, Docker, root directory `backend`. Required environment variables (the API refuses to start in production without the first three, which is the usual cause of a `503 hibernate-wake-error`):
+
+| Variable | Value |
+|---|---|
+| `SECURIX_SECRET_KEY` | random, `python -c "import secrets;print(secrets.token_urlsafe(48))"` |
+| `SECURIX_DATA_KEY` | a different random value; **keep it stable** - changing it makes encrypted data unreadable |
+| `SECURIX_CORS_ORIGINS` | your Vercel URL(s), e.g. `https://your-app.vercel.app` |
+| `DATABASE_URL` | Postgres URL (`postgres://` / `postgresql://` are accepted). SQLite on Render's free disk is wiped on every deploy |
+| `SECURIX_BOOTSTRAP_ADMIN_EMAIL` / `_PASSWORD` | first admin (strong password); remove both after the first start |
+| `SECURIX_BANK_GATEWAY_SECRET` | only if you use the `/bank/v1` gateway |
+
+Health check path: `/api/health`. Render's outbound IPs (for a database allow-list) are listed in the service's Connect menu. The container runs `scripts/upgrade_v1_db.py` before starting, which creates or upgrades tables safely on every deploy.

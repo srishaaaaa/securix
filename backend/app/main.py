@@ -8,8 +8,9 @@ from . import models, fraud_models  # noqa: F401  (registers tables)
 from .core import audit as _audit_hooks  # noqa: F401  (registers hash-chain hook)
 from .core import config
 from .database import engine, SessionLocal
-from .routers import auth, kyc, admin, review, fraud, integrations, partner_api, video_kyc
-from .routers import gateway, security_centre, fraud_intel, cases, compliance, simulator
+import importlib
+
+from .routers import auth, gateway, security_centre, fraud_intel, cases, compliance, simulator
 from . import auth as auth_utils
 
 log = logging.getLogger("securix")
@@ -54,14 +55,27 @@ async def unhandled(request: Request, exc: Exception):
     return JSONResponse(status_code=500, content={"detail": "Internal server error."})
 
 
-for r in (auth.router, kyc.router, admin.router, review.router, fraud.router, integrations.router, partner_api.router, video_kyc.router,
-          gateway.router, security_centre.router, fraud_intel.router, cases.router, compliance.router, compliance.admin_router, simulator.router):
+for r in (auth.router, gateway.router, security_centre.router, fraud_intel.router, cases.router,
+          compliance.router, compliance.admin_router, simulator.router):
     app.include_router(r)
+
+# Image/OCR/biometric routers need heavy native libraries (OpenCV, Tesseract,
+# MediaPipe ...). On a lean host (e.g. Vercel serverless, 250 MB limit, no system
+# binaries) they are skipped instead of crashing the whole API; the fraud
+# intelligence, Security Centre, gateway, cases and audit features still work.
+SKIPPED_MODULES: dict[str, str] = {}
+for _name in ("kyc", "admin", "review", "fraud", "integrations", "partner_api", "video_kyc"):
+    try:
+        app.include_router(importlib.import_module(f".routers.{_name}", __package__).router)
+    except ImportError as exc:  # missing optional dependency only
+        SKIPPED_MODULES[_name] = str(exc)
+        log.warning("Router %r disabled (missing dependency: %s)", _name, exc)
 
 
 @app.get("/api/health")
 def health():
-    return {"status": "ok", "service": "SECURIX API", "env": config.ENV, "simulator": config.ENABLE_SIMULATOR}
+    return {"status": "ok", "service": "SECURIX API", "env": config.ENV, "simulator": config.ENABLE_SIMULATOR,
+            "disabled_modules": sorted(SKIPPED_MODULES)}
 
 
 DEV_ADMIN_EMAIL, DEV_ADMIN_PASSWORD = "admin@gmail.com", "admin123"

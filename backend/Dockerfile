@@ -25,6 +25,13 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
+# Face-matching models (YuNet detector + SFace recogniser, ~39 MB, Apache-2.0 from opencv_zoo).
+# Without them the service falls back to the much weaker ORB matcher.
+RUN mkdir -p models \
+ && python -c "import urllib.request as u; b='https://github.com/opencv/opencv_zoo/raw/main/models/'; \
+u.urlretrieve(b+'face_detection_yunet/face_detection_yunet_2023mar.onnx','models/yunet.onnx'); \
+u.urlretrieve(b+'face_recognition_sface/face_recognition_sface_2021dec.onnx','models/sface.onnx')" \
+ || echo "model download failed - ORB fallback will be used"
 RUN mkdir -p uploads \
  && useradd --create-home --uid 10001 securix \
  && chown -R securix:securix /app
@@ -33,4 +40,6 @@ ENV SECURIX_ENV=production
 
 # Render sets $PORT; default to 8000 for local `docker run`.
 # Production: run `alembic upgrade head` as a release step; secrets come from the environment / KMS.
-CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
+# upgrade_v1_db.py is idempotent: creates missing tables / adds missing columns on a
+# fresh or an older database before the API starts.
+CMD ["sh", "-c", "python scripts/upgrade_v1_db.py && uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
