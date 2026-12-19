@@ -78,9 +78,10 @@ def login(request: Request, form_data: OAuth2PasswordRequestForm = Depends(), db
 
     user.failed_logins, user.locked_until = 0, None
     token = auth_utils.create_access_token({"sub": user.id, "role": user.role.value})
+    out = schemas.UserOut.model_validate(user)   # before commit: reading it afterwards reloads the row (one more DB trip)
     db.add(models.AuditLog(user_id=user.id, action="login", detail=f"{user.email} logged in"))
     db.commit()
-    return schemas.Token(access_token=token, user=schemas.UserOut.model_validate(user))
+    return schemas.Token(access_token=token, user=out)
 
 
 @router.get("/me", response_model=schemas.UserOut)

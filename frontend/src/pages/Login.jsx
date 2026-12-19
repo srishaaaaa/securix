@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { apiError } from "../utils/apiError";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, AlertCircle, Loader2 } from "lucide-react";
@@ -11,6 +11,13 @@ export default function Login() {
   const [form, setForm] = useState({ email: "", password: "" });
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [slow, setSlow] = useState(false);
+
+  useEffect(() => {
+    if (!loading) return setSlow(false);
+    const t = setTimeout(() => setSlow(true), 6000);
+    return () => clearTimeout(t);
+  }, [loading]);
 
   const submit = async (e) => {
     e.preventDefault();
@@ -74,7 +81,7 @@ export default function Login() {
           {loading ? "Signing in…" : "Log in"}
           {!loading && <ArrowRight className="btn-arrow h-4 w-4" />}
         </button>
-
+        {slow && <p role="status" className="mt-3 text-center text-xs text-ink-500">The server is waking up after being idle. This can take about a minute; please keep this page open.</p>}
       </form>
 
       <p className="mt-6 text-center text-sm text-ink-500">
