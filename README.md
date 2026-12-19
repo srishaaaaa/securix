@@ -104,3 +104,21 @@ docker compose up --build                   # Postgres + Redis + API (needs .env
 4. **Demo lab:** five one-click stories (everyday payment, urgent scam payee, unknown-device takeover, payment to a mule account, rapid test payments) that run through the real risk engine, plus "Reset my demo".
 
 All money, accounts and the mule ring are **simulated and labelled as such**; nothing connects to a real bank, and no screen claims otherwise.
+
+## ScamShield and Fraud Network Intelligence
+
+Both work on the data SECURIX already holds. All demo-bank money and demo network data are simulated.
+
+**ScamShield** (customers: `/scamshield` and the Pay screen; staff: Fraud intelligence -> ScamShield)
+- Every payment is evaluated before money moves: allow, warn (password confirmation) or hold for bank review.
+- A hold needs corroboration (engine high risk, a flagged recipient, or what the customer declared). An unusual pattern alone only warns.
+- Customers can check a payment or paste a message, and report a scam. Pasted messages are not stored.
+- It cannot and does not monitor calls, SMS or chats. Staff decisions are recorded in the audit log.
+
+**Fraud Network Intelligence** (staff with `network:read`)
+- A NetworkX graph of accounts, payees, devices, IP addresses and phone numbers, with Low/Medium/High/Critical scores and reasons.
+- Shared devices, IPs or phones alone never raise an account above Low. Private/proxy IP ranges are ignored.
+- An admin can press **Load demo network** (simulator must be enabled) to add a labelled mule ring and an innocent family.
+
+Limits: the scores and message rules are hand-set heuristics, not trained or validated on real fraud data; the message check is English keyword matching.
+

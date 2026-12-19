@@ -191,9 +191,16 @@ class DecisionIn(BaseModel):
 
 @router.post("/{case_id}/decision")
 def decide(case_id: str, body: DecisionIn, user=Depends(require_permission("case:decide")), db: Session = Depends(get_db)):
-    """Four-eyes: the person who opened the case may not also close it (admins excepted)."""
     c = _get(db, case_id)
+    apply_decision(db, c, user, body.decision, body.rationale)
+    db.commit()
+    return _case_dict(c, db, True)
+
+
+def apply_decision(db: Session, c: FraudCase, user: models.User, decision: str, rationale: str):
+    """Four-eyes: the person who opened the case may not also close it (admins excepted). Caller commits."""
     _closed_guard(c)
+    body = DecisionIn(decision=decision, rationale=rationale)
     if c.created_by_id == user.id and user.role != models.UserRole.admin:
         raise HTTPException(403, "Four-eyes rule: a different reviewer must decide a case you opened.")
     c.decision, c.decision_by_id, c.decision_rationale = body.decision, user.id, body.rationale
@@ -221,8 +228,6 @@ def decide(case_id: str, body: DecisionIn, user=Depends(require_permission("case
         bank_service.on_case_decision(db, ref, body.decision)
     db.add(CaseEvent(case_id=c.id, actor_id=user.id, event_type="decision", detail=f"{body.decision}: {body.rationale}"))
     audit.log(db, "case:decision", f"case={c.case_ref} decision={body.decision}", user_id=user.id, commit=False)
-    db.commit()
-    return _case_dict(c, db, True)
 
 
 def _closed_guard(c: FraudCase):

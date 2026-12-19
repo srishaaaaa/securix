@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Landmark, ShieldCheck, CheckCircle2, Circle, Send, FlaskConical, Download, Trash2, Lock } from "lucide-react";
 import { api } from "../api/client";
+import { ScamAdvice, ScamQuestions } from "../components/fraud/scam";
 import { apiError } from "../utils/apiError";
 import { Banner, Card, ErrorBox, Field, Kpi, Loading, Modal, RiskBadge, Tabs, btnDanger, btnGhost, btnPrimary, fmtDt, inputCls, inr, useAsync } from "../components/fraud/ui";
 
@@ -180,6 +181,7 @@ function Outcome({ r, onChanged }) {
       )}
       {cur.case_ref && <p className="mt-2 text-xs">Case reference <b>{cur.case_ref}</b>: our fraud team has been notified. The payment is held and no money has left your account.</p>}
       {cur.resolution_note && <p className="mt-2 text-sm font-medium">{cur.resolution_note}</p>}
+      {cur.scamshield && cur.scamshield.action !== "allow" && ["pending_confirmation", "held_for_review"].includes(cur.status) && <ScamAdvice s={cur.scamshield} />}
       <p className="mt-2 text-xs text-ink-500">{cur.policy_note || "SECURIX recommends; the bank's policy and its staff decide."}</p>
       {["pending_confirmation", "held_for_review"].includes(cur.status) && (
         <div className="mt-3 flex flex-wrap gap-2">
@@ -196,7 +198,7 @@ function Outcome({ r, onChanged }) {
 
 function Pay({ onChanged }) {
   const payees = useAsync(() => api.bankPayees());
-  const [form, setForm] = useState({ payee_id: "", amount: "", channel: "upi", remark: "" });
+  const [form, setForm] = useState({ payee_id: "", amount: "", channel: "upi", remark: "", asked_by_stranger: false, feeling_rushed: false, on_call: false });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState(null);
@@ -218,6 +220,7 @@ function Pay({ onChanged }) {
               <Field label="Mode"><select className={inputCls} value={form.channel} onChange={(e) => setForm({ ...form, channel: e.target.value })}><option value="upi">UPI</option><option value="imps">IMPS</option><option value="neft">NEFT</option><option value="rtgs">RTGS</option></select></Field>
             </div>
             <Field label="Remark (optional)"><input maxLength={120} className={inputCls} value={form.remark} onChange={(e) => setForm({ ...form, remark: e.target.value })} /></Field>
+            <ScamQuestions form={form} setForm={setForm} />
             <ErrorBox error={error} />
             <button disabled={busy || !form.payee_id || !form.amount} className={btnPrimary}><Send className="h-4 w-4" />{busy ? "Checking safety…" : "Pay now"}</button>
           </form>

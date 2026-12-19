@@ -9,13 +9,13 @@ import numpy as np
 from sqlalchemy.orm import Session
 
 from .. import models
-from ..fraud_models import (Beneficiary, Device, FraudAlert, FraudReport, LoginEvent, ProtectionRequest, RiskAssessment, Transaction)
+from ..fraud_models import (ScamCheck, Beneficiary, Device, FraudAlert, FraudReport, LoginEvent, ProtectionRequest, RiskAssessment, Transaction)
 from . import devices as dev_engine, risk_engine as engine, synthetic
 
 
 def reset_simulated(db: Session) -> dict:
     out = {}
-    for model in (RiskAssessment, FraudAlert, FraudReport, ProtectionRequest, LoginEvent, Transaction, Beneficiary, Device):
+    for model in (ScamCheck, RiskAssessment, FraudAlert, FraudReport, ProtectionRequest, LoginEvent, Transaction, Beneficiary, Device):
         out[model.__tablename__] = db.query(model).filter(model.is_simulated == True).delete(synchronize_session=False)  # noqa: E712
     db.commit()
     from . import service

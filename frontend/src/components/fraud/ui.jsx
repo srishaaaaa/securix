@@ -97,7 +97,7 @@ export function Tabs({ tabs, value, onChange }) {
     <div role="tablist" aria-label="Sections" className="flex flex-wrap gap-1 rounded-2xl border border-white/[0.08] bg-paper p-1">
       {tabs.map((t) => (
         <button key={t.id} role="tab" aria-selected={value === t.id} onClick={() => onChange(t.id)}
-          className={`rounded-xl px-3.5 py-2 text-sm font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${value === t.id ? "bg-accent text-white" : "text-ink-300 hover:bg-white/[0.05]"}`}>
+          className={`rounded-xl px-3.5 py-2 text-sm font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${value === t.id ? "bg-accent text-paper" : "text-ink-300 hover:bg-white/[0.05]"}`}>
           {t.label}{t.count ? <span className="ml-1.5 rounded-full bg-white/20 px-1.5 text-[11px]">{t.count}</span> : null}
         </button>
       ))}
@@ -116,9 +116,9 @@ export function Field({ label, children, hint }) {
 }
 
 export const inputCls = "w-full rounded-xl border border-white/[0.12] bg-paper px-3 py-2 text-sm text-ink-50 placeholder:text-ink-500 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30";
-export const btnPrimary = "inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-white transition hover:bg-accent-strong disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2";
+export const btnPrimary = "inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-paper transition hover:bg-accent-strong disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2";
 export const btnGhost = "inline-flex items-center justify-center gap-2 rounded-xl border border-white/[0.14] px-3.5 py-2 text-sm font-medium text-ink-100 transition hover:bg-white/[0.05] disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent";
-export const btnDanger = "inline-flex items-center justify-center gap-2 rounded-xl bg-signal-crimson px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90 disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-signal-crimson focus-visible:ring-offset-2";
+export const btnDanger = "inline-flex items-center justify-center gap-2 rounded-xl bg-signal-crimson px-4 py-2 text-sm font-semibold text-paper transition hover:opacity-90 disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-signal-crimson focus-visible:ring-offset-2";
 
 export function Modal({ title, onClose, children }) {
   useEffect(() => {

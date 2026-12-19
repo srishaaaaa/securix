@@ -38,6 +38,21 @@ client.interceptors.request.use((config) => {
 });
 
 export const api = {
+  // ---- ScamShield
+  scamStatus: () => client.get("/api/scamshield/status"),
+  scamMessage: (text) => client.post("/api/scamshield/analyze-message", { text }),
+  scamAnalyze: (p) => client.post("/api/scamshield/analyze", p),
+  scamReport: (p) => client.post("/api/scamshield/report", p),
+  scamFlagged: (params) => client.get("/api/scamshield/admin/flagged", { params }),
+  scamCheck: (id) => client.get(`/api/scamshield/admin/checks/${id}`),
+  scamDecide: (id, decision, note) => client.post(`/api/scamshield/admin/checks/${id}/decision`, { decision, note }),
+
+  // ---- Fraud Network Intelligence
+  netSummary: () => client.get("/api/network-intel/summary", { params: { min_score: 35 } }),
+  netGraph: (params) => client.get("/api/network-intel/graph", { params }),
+  netNode: (id) => client.get(`/api/network-intel/nodes/${encodeURIComponent(id)}`),
+  netDemo: () => client.post("/api/network-intel/demo-data"),
+
   // ---- demo bank (simulated money)
   bankOverview: () => client.get("/api/bank/overview"),
   bankOpen: () => client.post("/api/bank/open-account"),

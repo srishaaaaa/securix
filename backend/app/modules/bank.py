@@ -26,8 +26,8 @@ from .. import auth as auth_utils
 from .. import models
 from ..bank_models import BankAccount, BankCard, BankEntry, BankPayment
 from ..core import audit
-from ..fraud_models import Beneficiary, Device, FraudAlert, RiskAssessment, Transaction
-from . import reports, service
+from ..fraud_models import Beneficiary, Device, FraudAlert, RiskAssessment, ScamCheck, Transaction
+from . import reports, scamshield, service
 from .risk_engine import TxnInput
 
 OPENING_BALANCE = 150000.0
@@ -184,7 +184,8 @@ def _complete(db: Session, p: BankPayment, note: str = ""):
 
 def submit_payment(db: Session, user: models.User, acct: BankAccount, *, payee_account_no: str, payee_name: str, amount: float,
                    channel: str = "upi", remark: str = "", device_id: str | None = None, ip: str | None = None,
-                   scenario: str | None = None, ts: datetime | None = None) -> dict:
+                   scenario: str | None = None, ts: datetime | None = None, declared: dict | None = None,
+                   message: str | None = None) -> dict:
     if channel not in CHANNELS:
         raise HTTPException(400, "Unsupported payment channel.")
     amount = round(float(amount), 2)
@@ -199,10 +200,19 @@ def submit_payment(db: Session, user: models.User, acct: BankAccount, *, payee_a
     ref = "SXB-" + uuid.uuid4().hex[:12]
     t = TxnInput(ref, acct.customer_ref, acct.account_no, payee_account_no, amount, ts or datetime.utcnow(), device_hash(device_id), channel)
     res = service.assess_transaction(db, t, ip=ip, simulated=True)
-    band = res["band"]
+    # ScamShield runs before any money moves; the stricter of the two recommendations applies
+    scam = scamshield.evaluate(db, t, res, declared=declared, message=message, remark=remark)
+    band = scamshield.strictest(res["band"], scam["action"])
+    explanation, indicators = res["explanation"], list(res["indicators"])
+    if band != "low":
+        have = {i["code"] for i in indicators}
+        indicators = [i for i in scam["indicators"] if i["code"] not in have] + indicators
+    if band != res["band"]:
+        explanation = f"ScamShield: {scam['summary']} {explanation}"
     p = BankPayment(payment_ref=ref, account_id=acct.id, customer_ref=acct.customer_ref, payee_name=payee_name,
                     payee_account_no=payee_account_no, amount=amount, channel=channel, remark=remark[:120], risk_band=band,
-                    risk_score=res["score"], explanation=res["explanation"], indicators=json.dumps(res["indicators"]), scenario=scenario)
+                    risk_score=max(res["score"], scam["score"]) if band != res["band"] else res["score"], explanation=explanation,
+                    indicators=json.dumps(indicators), scenario=scenario)
     db.add(p)
     if band == "low":
         _complete(db, p)
@@ -214,9 +224,18 @@ def submit_payment(db: Session, user: models.User, acct: BankAccount, *, payee_a
                                    customer_ref=acct.customer_ref, priority="urgent" if res["score"] >= 80 else "high",
                                    source_alert_id=res.get("alert_id"), actor_label="demo bank payment hold")
         p.case_ref = case.case_ref
+    if band != "low" and res["band"] == "low":   # only ScamShield flagged it: still tell the customer
+        service.raise_alert(db, customer_ref=acct.customer_ref, kind="transaction", severity=band, subject_ref=ref, simulated=True,
+                            title=f"Payment of ₹{amount:,.0f} needs a closer look", customer_message=scam["summary"],
+                            internal_detail=scam["summary"])
+    scamshield.record(db, acct.customer_ref, scam, source="payment", payment_ref=ref, payee_account_no=payee_account_no,
+                      payee_name=payee_name, amount=amount, case_ref=p.case_ref, simulated=True)
+    if scam["level"] != "low":
+        audit.log(db, "scamshield:warning", f"{ref} level={scam['level']} action={scam['action']}", user_id=user.id, commit=False)
     db.commit()
     out = payment_dict(p)
     out["message"] = STATUS_TEXT[p.status]
+    out["scamshield"] = scam
     out["recommended_action"] = res["recommended_action"]
     out["policy_note"] = res.get("policy_note")
     out["new_balance"] = round(db.query(BankAccount).filter_by(id=acct.id).first().balance, 2)
@@ -240,6 +259,7 @@ def confirm_payment(db: Session, user: models.User, acct: BankAccount, ref: str,
     al = db.query(FraudAlert).filter_by(customer_ref=acct.customer_ref, kind="transaction", subject_ref=ref).first()
     if al:
         al.status, al.customer_response = "acknowledged_ok", "confirmed_genuine"
+    scamshield.customer_acted(db, ref, "continued")
     audit.log(db, "bank:confirm_payment", f"{ref} amount={p.amount}", user_id=user.id, commit=False)
     db.commit()
     out = payment_dict(p)
@@ -256,6 +276,7 @@ def cancel_payment(db: Session, user: models.User, acct: BankAccount, ref: str, 
     al = db.query(FraudAlert).filter_by(customer_ref=acct.customer_ref, kind="transaction", subject_ref=ref).first()
     if al:
         al.status, al.customer_response = ("reported_not_me" if not_me else "closed"), ("not_me" if not_me else "cancelled")
+    scamshield.customer_acted(db, ref, "reported" if not_me else "cancelled")
     audit.log(db, "bank:cancel_payment", f"{ref} not_me={not_me}", user_id=user.id, commit=False)
     db.commit()
     out = payment_dict(p)
@@ -265,6 +286,9 @@ def cancel_payment(db: Session, user: models.User, acct: BankAccount, ref: str, 
 
 def on_case_decision(db: Session, txn_ref: str, decision: str):
     """Called from the staff case-decision endpoint: applies the investigator's decision to a held payment."""
+    for c in db.query(ScamCheck).filter(ScamCheck.payment_ref == txn_ref).all():
+        c.review_status = {"confirmed_fraud": "confirmed_scam", "false_positive": "genuine"}.get(decision, "inconclusive")
+        c.reviewed_at = datetime.utcnow()
     p = db.query(BankPayment).filter(BankPayment.payment_ref == txn_ref,
                                      BankPayment.status.in_(["held_for_review", "pending_confirmation"])).first()
     if not p:
@@ -489,6 +513,7 @@ def reset_demo(db: Session, user: models.User, acct: BankAccount):
         db.query(RiskAssessment).filter(RiskAssessment.subject_ref.in_(refs)).delete(synchronize_session=False)
         db.query(FraudAlert).filter(FraudAlert.customer_ref == ref, FraudAlert.subject_ref.in_(refs)).delete(synchronize_session=False)
         db.query(Transaction).filter(Transaction.txn_ref.in_(refs)).delete(synchronize_session=False)
+    db.query(ScamCheck).filter(ScamCheck.customer_ref == ref, ScamCheck.is_simulated == True).delete(synchronize_session=False)  # noqa: E712
     db.query(BankPayment).filter_by(account_id=acct.id).delete(synchronize_session=False)
     db.query(BankEntry).filter_by(account_id=acct.id).delete(synchronize_session=False)
     db.query(Beneficiary).filter(Beneficiary.customer_ref == ref, Beneficiary.is_simulated == True).delete(synchronize_session=False)  # noqa: E712

@@ -1,7 +1,7 @@
 import { useEffect, useId, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "framer-motion";
-import { LogOut, LayoutDashboard, ScanFace, ArrowUpRight, X, LogIn, UserPlus, Activity, ShieldCheck, Landmark } from "lucide-react";
+import { ShieldAlert, LogOut, LayoutDashboard, ScanFace, ArrowUpRight, X, LogIn, UserPlus, Activity, ShieldCheck, Landmark } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import Cursor from "./Cursor";
 import Atmosphere from "./Atmosphere";
@@ -107,6 +107,15 @@ function PublicNav() {
                 )}
                 {user.role === "customer" && (
                   <Link
+                    to="/scamshield"
+                    className={`${navLink} ${isActive("/scamshield") ? "bg-accent/15 text-accent-soft" : "text-ink-300 hover:text-ink-50"}`}
+                  >
+                    <ShieldAlert className="h-4 w-4" />
+                    <span className="hidden sm:inline">ScamShield</span>
+                  </Link>
+                )}
+                {user.role === "customer" && (
+                  <Link
                     to="/security"
                     className={`${navLink} ${isActive("/security") ? "bg-accent/15 text-accent-soft" : "text-ink-300 hover:text-ink-50"}`}
                   >
@@ -198,7 +207,7 @@ function PublicNav() {
               {(user
                 ? [
                     { to: homeFor(user), label: homeLabel(user), Icon: user.role === "customer" ? Landmark : LayoutDashboard },
-                    ...(user.role === "customer" ? [{ to: "/verify", label: "Verify identity", Icon: ScanFace }, { to: "/dashboard", label: "My verification", Icon: LayoutDashboard }, { to: "/security", label: "Security Centre", Icon: ShieldCheck }] : []),
+                    ...(user.role === "customer" ? [{ to: "/verify", label: "Verify identity", Icon: ScanFace }, { to: "/dashboard", label: "My verification", Icon: LayoutDashboard }, { to: "/scamshield", label: "ScamShield", Icon: ShieldAlert }, { to: "/security", label: "Security Centre", Icon: ShieldCheck }] : []),
                     ...(user.role === "admin" ? [{ to: "/fraud", label: "Fraud intelligence", Icon: ShieldCheck }] : []),
                   ]
                 : [
@@ -267,7 +276,7 @@ function AppNav() {
 
   const items = [
     { to: homeFor(user), label: homeLabel(user), Icon: user.role === "customer" ? Landmark : LayoutDashboard },
-    ...(user.role === "customer" ? [{ to: "/verify", label: "Verify identity", Icon: ScanFace }, { to: "/dashboard", label: "My verification", Icon: LayoutDashboard }, { to: "/security", label: "Security Centre", Icon: ShieldCheck }] : []),
+    ...(user.role === "customer" ? [{ to: "/verify", label: "Verify identity", Icon: ScanFace }, { to: "/dashboard", label: "My verification", Icon: LayoutDashboard }, { to: "/scamshield", label: "ScamShield", Icon: ShieldAlert }, { to: "/security", label: "Security Centre", Icon: ShieldCheck }] : []),
                     ...(user.role === "admin" ? [{ to: "/fraud", label: "Fraud intelligence", Icon: ShieldCheck }] : []),
   ];
   const doLogout = () => {

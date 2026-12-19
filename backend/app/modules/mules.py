@@ -87,9 +87,11 @@ def analyse(txns: list[dict], account_devices: dict[str, set] | None = None, min
 
     # cycles (bounded length - A->B->C->A style round-tripping)
     in_cycle: dict[str, list] = defaultdict(list)
+    cycles: list = []
     try:
         for cyc in nx.simple_cycles(simple, length_bound=5):
             if len(cyc) >= 3 and _is_round_trip(g, cyc):
+                cycles.append(cyc)
                 for n in cyc:
                     in_cycle[n].append(cyc)
     except Exception:
@@ -163,7 +165,7 @@ def analyse(txns: list[dict], account_devices: dict[str, set] | None = None, min
         cl["id"] = f"CL-{i:03d}"
         for m in cl["suspicious_accounts"]:
             scores[m]["cluster_id"] = cl["id"]
-    return {"scores": scores, "clusters": clusters, "graph": simple, "shared_device_peers": shared_dev_peers}
+    return {"scores": scores, "clusters": clusters, "graph": simple, "cycles": cycles, "shared_device_peers": shared_dev_peers}
 
 
 def graph_payload(result: dict, focus: set[str] | None = None, max_nodes: int = 120) -> dict:

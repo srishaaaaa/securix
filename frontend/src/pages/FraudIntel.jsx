@@ -4,6 +4,8 @@ import { ShieldCheck, Search, FolderOpen, Network as NetworkIcon, FileSearch, Sc
 import { api } from "../api/client";
 import { useAuth } from "../context/AuthContext";
 import MuleGraph from "../components/fraud/MuleGraph";
+import NetworkIntel from "../components/fraud/NetworkIntel";
+import ScamReview from "../components/fraud/ScamReview";
 import {
   Banner, Card, ErrorBox, Field, Kpi, Loading, Modal, RiskBadge, Tabs,
   btnDanger, btnGhost, btnPrimary, errMsg, fmtDt, inputCls, inr, useAsync,
@@ -11,10 +13,10 @@ import {
 
 // UI convenience only - the server enforces every permission.
 const CAN = {
-  admin: ["overview", "transactions", "network", "kyc", "cases", "audit", "admin"],
-  investigator: ["overview", "transactions", "network", "kyc", "cases"],
-  reviewer: ["overview", "transactions", "network", "kyc", "cases"],
-  compliance: ["overview", "transactions", "kyc", "cases", "audit"],
+  admin: ["overview", "transactions", "network", "netintel", "scam", "kyc", "cases", "audit", "admin"],
+  investigator: ["overview", "transactions", "network", "netintel", "scam", "kyc", "cases"],
+  reviewer: ["overview", "transactions", "network", "netintel", "scam", "kyc", "cases"],
+  compliance: ["overview", "transactions", "scam", "kyc", "cases", "audit"],
 };
 const COLORS = { low: "#047857", medium: "#c26a00", high: "#d61f45" };
 
@@ -593,7 +595,7 @@ export default function FraudIntel() {
   const [tab, setTab] = useState("overview");
   const [creator, setCreator] = useState(null);
   const meta = {
-    overview: ["Overview", LayoutDashboard], transactions: ["Transactions", Activity], network: ["Mule network", NetworkIcon],
+    overview: ["Overview", LayoutDashboard], transactions: ["Transactions", Activity], network: ["Mule network", NetworkIcon], netintel: ["Fraud Network Intelligence", NetworkIcon], scam: ["ScamShield", ShieldCheck],
     kyc: ["KYC investigation", FileSearch], cases: ["Cases", FolderOpen], audit: ["Audit & compliance", ScrollText], admin: ["Admin", Settings2],
   };
   const tabs = allowed.map((id) => ({ id, label: meta[id][0] }));
@@ -616,6 +618,8 @@ export default function FraudIntel() {
         {tab === "overview" && <Overview />}
         {tab === "transactions" && <Transactions openCase={openCase} />}
         {tab === "network" && <Network openCase={openCase} />}
+        {tab === "netintel" && <NetworkIntel openCase={openCase} />}
+        {tab === "scam" && <ScamReview role={user.role} />}
         {tab === "kyc" && <Kyc role={user.role} />}
         {tab === "cases" && <Cases role={user.role} creator={creator} clearCreator={() => setCreator(null)} />}
         {tab === "audit" && <Audit />}

@@ -49,8 +49,11 @@ def classify(text: str, amount: float | None = None) -> dict:
 
 
 def _next_ref(db: Session, prefix: str, model) -> str:
-    n = (db.query(func.count(model.id)).scalar() or 0) + 1
-    return f"{prefix}-{datetime.utcnow().year}-{n:06d}"
+    # highest issued number + 1: a row count would repeat a reference after simulated rows are deleted
+    col = model.case_ref if hasattr(model, "case_ref") else model.reference
+    head = f"{prefix}-{datetime.utcnow().year}-"
+    last = db.query(func.max(col)).filter(col.like(head + "%")).scalar()
+    return f"{head}{(int(last[len(head):]) if last else 0) + 1:06d}"
 
 
 def create_case(db: Session, *, title, customer_ref=None, priority="medium", source_alert_id=None, source_report_id=None,

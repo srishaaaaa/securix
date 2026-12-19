@@ -85,6 +85,9 @@ class PayIn(BaseModel):
     amount: float = Field(gt=0, le=1_000_000)
     channel: Literal["upi", "imps", "neft", "rtgs"] = "upi"
     remark: str = Field(default="", max_length=120)
+    asked_by_stranger: bool = False
+    feeling_rushed: bool = False
+    on_call: bool = False
 
 
 class ConfirmIn(BaseModel):
@@ -102,7 +105,8 @@ def pay(body: PayIn, request: Request, user=Depends(customer), db: Session = Dep
     if not b:
         raise HTTPException(404, "Choose a payee from your list.")
     return svc.submit_payment(db, user, a, payee_account_no=b.beneficiary_account_ref, payee_name=b.nickname or "Payee", amount=body.amount,
-                              channel=body.channel, remark=body.remark, device_id=x_device_id, ip=_ip(request))
+                              channel=body.channel, remark=body.remark, device_id=x_device_id, ip=_ip(request),
+                              declared={"asked_by_stranger": body.asked_by_stranger, "feeling_rushed": body.feeling_rushed, "on_call": body.on_call})
 
 
 @router.get("/payments")

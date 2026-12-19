@@ -11,7 +11,7 @@ from .core import config
 from .database import engine, SessionLocal
 import importlib
 
-from .routers import auth, bank, gateway, security_centre, fraud_intel, cases, compliance, simulator
+from .routers import auth, bank, gateway, security_centre, fraud_intel, cases, compliance, simulator, network_intel, scamshield
 from . import auth as auth_utils
 
 log = logging.getLogger("securix")
@@ -57,7 +57,8 @@ async def unhandled(request: Request, exc: Exception):
 
 
 for r in (auth.router, gateway.router, security_centre.router, fraud_intel.router, cases.router,
-          compliance.router, compliance.admin_router, simulator.router, bank.router):
+          compliance.router, compliance.admin_router, simulator.router, bank.router,
+          network_intel.router, scamshield.router):
     app.include_router(r)
 
 # Image/OCR/biometric routers need heavy native libraries (OpenCV, Tesseract,

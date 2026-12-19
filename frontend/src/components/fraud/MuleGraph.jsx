@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 const TIER = { high: { fill: "#d61f45", r: 11 }, medium: { fill: "#c26a00", r: 9 }, low: { fill: "#6d7488", r: 6 } };
 
 /** Small deterministic force layout (no external graph dependency). */
-function layout(nodes, edges, w, h) {
+export function layout(nodes, edges, w, h) {
   const pos = new Map(
     nodes.map((n, i) => {
       const a = (i / Math.max(1, nodes.length)) * Math.PI * 2;

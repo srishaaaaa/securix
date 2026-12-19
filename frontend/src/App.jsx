@@ -14,6 +14,7 @@ import VerificationProgress from "./pages/VerificationProgress";
 import FraudNetwork from "./pages/FraudNetwork";
 import SecurityCentre from "./pages/SecurityCentre";
 import FraudIntel from "./pages/FraudIntel";
+import ScamShield from "./pages/ScamShield";
 
 function App() {
   return (
@@ -67,6 +68,7 @@ function App() {
                 }
               />
               <Route path="/bank" element={<ProtectedRoute customerOnly><Bank /></ProtectedRoute>} />
+              <Route path="/scamshield" element={<ProtectedRoute customerOnly><ScamShield /></ProtectedRoute>} />
               <Route path="/security" element={<ProtectedRoute customerOnly><SecurityCentre /></ProtectedRoute>} />
               <Route path="/fraud" element={<ProtectedRoute staffOnly><FraudIntel /></ProtectedRoute>} />
             </Routes>

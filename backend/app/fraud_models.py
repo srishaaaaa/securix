@@ -120,6 +120,32 @@ class FraudAlert(Base):
     is_simulated = Column(Boolean, default=False)
 
 
+class ScamCheck(Base):
+    """One ScamShield evaluation (payment, pre-check, message or scam report) and what happened next.
+    Message text is never stored - only the indicator codes it matched."""
+    __tablename__ = "scam_checks"
+    id = Column(String, primary_key=True, default=gen_id)
+    customer_ref = Column(String, nullable=False, index=True)
+    source = Column(String, default="payment")             # payment / precheck / report
+    payment_ref = Column(String, nullable=True, index=True)
+    payee_account_no = Column(String, nullable=True, index=True)
+    payee_name = Column(String, default="")
+    amount = Column(Float, nullable=True)
+    score = Column(Float, default=0.0)
+    level = Column(String, default="low", index=True)      # low / medium / high / critical
+    action = Column(String, default="allow")               # allow / warn / hold
+    indicators = Column(Text, default="[]")
+    customer_action = Column(String, default="none")       # none / continued / cancelled / reported
+    review_status = Column(String, default="pending")      # pending / confirmed_scam / genuine / inconclusive
+    reviewed_by_id = Column(String, ForeignKey("users.id"), nullable=True)
+    review_note = Column(Text, default="")
+    reviewed_at = Column(DateTime, nullable=True)
+    case_ref = Column(String, nullable=True)
+    report_ref = Column(String, nullable=True)
+    created_at = Column(DateTime, default=datetime.utcnow, index=True)
+    is_simulated = Column(Boolean, default=False)
+
+
 class CaseStatus(str, enum.Enum):
     open = "open"
     investigating = "investigating"
