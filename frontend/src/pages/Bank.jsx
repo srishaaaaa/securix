@@ -68,7 +68,7 @@ function Onboarding({ ov, reload }) {
       <ErrorBox error={error} />
       <div className="mt-5 flex flex-wrap gap-2">
         {k !== "approved" && <Link to="/verify" className={btnPrimary}>{k === "not_started" ? "Start identity verification" : "Continue verification"}</Link>}
-        {k === "under_review" && <span className="self-center text-sm text-ink-300">A reviewer must approve it (staff: Fraud intelligence → KYC).</span>}
+        {k === "under_review" && <span className="self-center text-sm text-ink-300">A reviewer must approve it (admin: Console → Verifications).</span>}
         <button onClick={open} disabled={busy || k !== "approved"} className={btnPrimary}>Open my account</button>
       </div>
     </Card>
